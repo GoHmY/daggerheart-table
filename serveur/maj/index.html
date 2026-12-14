@@ -3,7 +3,42 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0d0a17"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Daggerheart">
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
-<style id="sbk-css">.sbk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--panel2)}.sbk-h{display:flex;flex-direction:column}.sbk-h b{font-family:var(--f-display);font-size:1.15em;letter-spacing:.02em;text-transform:uppercase}.sbk-h span{color:var(--muted);font-size:.9em}.sbk-d{margin:6px 0 4px;font-style:italic}.sbk-m{margin:0 0 8px;font-size:.92em}.sbk-s{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;font-size:.92em;display:grid;gap:3px}.sbk-x{border-top:1px dashed var(--line);padding-top:4px}.sbk-c{margin:8px 0 4px;font-size:.78em;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.sbk-f{margin:0 0 6px;font-size:.92em;line-height:1.4}details.sbx>summary{cursor:pointer;color:var(--gold);font-size:.9em;margin:2px 0}</style><style id="fix-fear">button.btn.fear,button.btn.sm.fear{background:linear-gradient(180deg,#c99af1,#8f55c9);color:#fff;border-color:#8f55c9}</style></head><body>
+<style id="sbk-css">.sbk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--panel2)}.sbk-h{display:flex;flex-direction:column}.sbk-h b{font-family:var(--f-display);font-size:1.15em;letter-spacing:.02em;text-transform:uppercase}.sbk-h span{color:var(--muted);font-size:.9em}.sbk-d{margin:6px 0 4px;font-style:italic}.sbk-m{margin:0 0 8px;font-size:.92em}.sbk-s{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;font-size:.92em;display:grid;gap:3px}.sbk-x{border-top:1px dashed var(--line);padding-top:4px}.sbk-c{margin:8px 0 4px;font-size:.78em;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.sbk-f{margin:0 0 6px;font-size:.92em;line-height:1.4}details.sbx>summary{cursor:pointer;color:var(--gold);font-size:.9em;margin:2px 0}</style><style id="fix-fear">button.btn.fear,button.btn.sm.fear{background:linear-gradient(180deg,#c99af1,#8f55c9);color:#fff;border-color:#8f55c9}</style><style id="shop-css">
+.shophead{background:linear-gradient(135deg,var(--panel3),var(--panel));border-color:var(--line2)}
+.shophead-top{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.shophead h2{font-size:1.5rem}
+.shopemb{flex:none;width:76px;height:76px;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.shopemb svg{width:100%;height:100%}
+.purse{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.pcoin{display:flex;gap:12px;align-items:center}
+.pcoin b{display:block;font:700 1.25rem var(--f-display);color:var(--gold2)}
+.pgrid{display:flex;gap:8px}
+.pgrid span{display:flex;flex-direction:column;align-items:center;min-width:76px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font:600 .62rem var(--f-label);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pgrid b{font:700 1.2rem var(--f-display);color:var(--gold2);letter-spacing:0}
+.schips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.schips button{border:1px solid var(--line2);background:transparent;color:var(--fg);border-radius:999px;padding:8px 14px;font:600 .78rem var(--f-body);cursor:pointer;min-height:38px}
+.schips button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ongold,#1b1305);border-color:var(--gold)}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.scard{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);transition:border-color .15s,transform .15s}
+.scard:hover{border-color:var(--gold);transform:translateY(-2px)}
+.scard-top{display:flex;gap:12px;align-items:flex-start}
+.scard-n{font:700 1rem var(--f-display)}
+.scard-f{margin:0;padding:8px 10px;border-radius:10px;background:var(--panel);color:var(--muted)}
+.scard-bot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
+.price{display:flex;gap:7px;align-items:center;font:700 .92rem var(--f-body);color:var(--gold2);min-width:0}
+.price .coin{flex:none}
+.btn[disabled]{opacity:.42;cursor:not-allowed}
+.srow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.srow.ov{box-shadow:inset 3px 0 0 var(--gold);padding-left:10px}
+.srow.off{opacity:.55}
+.sprice{width:140px;margin:0}
+.sprice input{min-height:40px}
+.shopnudge{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px dashed var(--gold);border-radius:12px;background:var(--panel2)}
+@media(max-width:560px){.shophead-top{align-items:flex-start;margin-bottom:10px}.shophead h2{font-size:1.25rem}.shopemb{width:54px;height:54px}.pgrid{width:100%}.pgrid span{flex:1}.shopgrid{grid-template-columns:1fr}}
+.schips.mode button{flex:1;min-height:46px;font-size:.92rem}
+.srow.sell .price{margin-left:auto}
+</style>
+</head><body>
 <title>Table Daggerheart</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
@@ -692,7 +727,7 @@ function expire(c,kind){const kill={scene:["scene","next"],short:["scene","next"
 const effLabel=e=>{const v=+e.val,a=+e.adv;const parts=[];if(v)parts.push(sign(v));if(a>0)parts.push("avantage");if(a<0)parts.push("désavantage");return parts.join(" et ")||"note"};
 
 /* =================== INVENTAIRE ET OBJETS =================== */
-const ITEM_CATS=["Objet","Consommable","Artefact","Relique","Arme","Butin"];
+const ITEM_CATS=["Objet","Consommable","Artefact","Relique","Arme","Armure","Butin"];
 const USE_KINDS={none:"Aucun effet automatique",hp:"Retire des PV",stress:"Retire du Stress",hope:"Donne de l’Espoir",armor:"Répare l’armure",effect:"Ajoute un effet temporaire"};
 const ITEM_PRESETS=[
  {name:"Potion de santé mineure",cat:"Consommable",qty:1,use:{kind:"hp",dice:"1d4"},note:"Retire 1d4 PV."},
@@ -740,6 +775,91 @@ function gLoot(){const log=L.table.lootlog||[],cu=lootCustom(),src=LOOT_SRC==="p
  <div class="row r3" style="margin-top:10px"><label class="f">Recherche<input id="mlq" oninput="lootMjFilter()" placeholder="Ex. : potion, clé"></label><label class="f">Type<select id="mlt" onchange="lootMjFilter()"><option value="">Tous</option><option value="C">Consommables</option><option value="I">Objets</option></select></label></div>
  <div id="mlres" style="max-height:320px;overflow:auto;margin-top:6px">${LOOT_SRC==="perso"&&!cu.length?`<p class="small muted">Aucun butin perso pour l’instant : créez-en un ci-dessus.</p>`:lootMjRows(src)}</div>
  </section>`}
+/* ===== MARCHAND : tout l'équipement du jeu, prix standard (en poignées) et prix fixés par le MJ ===== */
+const SHOP_COIN='<svg class="coin" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#e8c36a" stroke="#a9812b" stroke-width="1.4"/><circle cx="12" cy="12" r="5.8" fill="none" stroke="#a9812b" stroke-width="1.2"/></svg>';
+const SHOP_TW=[8,40,200,1000],SHOP_TA=[10,50,250,1200];
+const SHOP_FIX={"Torche":1,"Corde (15 m)":1,"Rations":1,"Menottes":3,"Coffre vide":4,"Passe-partout":5,"Gourde double":5,"Filet tissé":6,"Couchage de luxe":8,"Flèches perforantes":8,"Carquois chargé":10,"Sifflet du joueur de flûte":20,"Potion de santé mineure":2,"Potion d’endurance mineure":2,"Huile d’arme":3};
+const SHOP_CATS=[["w","Armes"],["a","Armures"],["c","Potions"],["i","Objets"]];
+const SHOP_CAT_IC={w:"Arme",a:"Armure",c:"Consommable",i:"Objet"};
+let SHOP_F={cat:"w",tier:0,q:"",n:30},GSHOP_F={cat:"w",tier:0,q:"",n:40},SHOP_ARM=0,SHOP_MODE="buy";
+function shopNice(p){p=Math.max(1,p);return p<10?Math.round(p):p<100?Math.round(p/5)*5:p<1000?Math.round(p/10)*10:Math.round(p/50)*50}
+function shopStdW(w){let p=SHOP_TW[(w.tier||1)-1];if(w.slot==="S")p*=.6;if(w.dt==="mag")p*=1.5;if(w.h===2)p*=1.2;if(w.f)p*=1.15;return shopNice(p)}
+function shopStdA(a){let p=SHOP_TA[(a.tier||1)-1]*(1+.1*((a.score||3)-3));if((a.ev||0)<0)p*=1.2;if(a.feat&&a.tier>1)p*=1.25;return shopNice(p)}
+function shopStdL(x){const n=x.n;if(SHOP_FIX[n]!=null)return SHOP_FIX[n];if(/^Recette/.test(n))return 15;
+ if(x.t==="C")return /mineure/.test(n)?2:/majeure/.test(n)?25:/Potion/.test(n)?5:/Éclat arcanique/.test(n)?(/majeur/.test(n)?25:/amélioré|instable/.test(n)?12:6):/Venin|Poison|Thé de mort/.test(n)?8:6;
+ return /^Relique/.test(n)?80:/^Gemme/.test(n)?40:/^Anneau/.test(n)?100:60}
+function shopCat(){const out=[],seen=new Set();
+ ITEM_PRESETS.forEach(p=>{seen.add(p.name);out.push({k:"p:"+p.name,kind:p.cat==="Consommable"?"c":"i",src:"p",n:p.name,tier:0,std:shopStdL({n:p.name,t:p.cat==="Consommable"?"C":"I"}),d:p})});
+ WCAT.forEach(w=>out.push({k:"w:"+w.id,kind:"w",n:w.n,tier:w.tier||1,std:shopStdW(w),d:w}));
+ ACAT.forEach(a=>out.push({k:"a:"+a.k,kind:"a",n:a.n,tier:a.tier||1,std:shopStdA(a),d:a}));
+ lootAll().forEach(x=>{if(seen.has(x.n))return;out.push({k:"l:"+x.en,kind:x.t==="C"?"c":"i",n:x.n,tier:0,std:shopStdL(x),d:x})});
+ return out}
+const shopT=()=>{L.table.shop=L.table.shop||{};return L.table.shop};
+function shopBase(e){const m=+((L.table.shop||{}).mult)||1;return m===1?e.std:shopNice(e.std*m)}
+function shopPrice(e){const o=((L.table.shop||{}).ov||{})[e.k];return o>0?Math.round(o):shopBase(e)}
+const shopHidden=e=>!!(((L.table.shop||{}).hide)||{})[e.k];
+const shopLocked=e=>e.tier>0&&e.tier>(+((L.table.shop||{}).tmax)||4);
+const shopTot=g=>(+g.h||0)+10*(+g.b||0)+100*(+g.c||0);
+function shopFmt(p){p=Math.round(p);const c=Math.floor(p/100),b=Math.floor(p%100/10),h=p%10,s=[];if(c)s.push(c+" coffre"+(c>1?"s":""));if(b)s.push(b+" bourse"+(b>1?"s":""));if(h||!s.length)s.push(h+" poignée"+(h>1?"s":""));return s.join(" ")}
+function shopPay(g,price){let rem=shopTot(g)-price,c=Math.min(+g.c||0,Math.floor(rem/100));rem-=c*100;let b=Math.min(+g.b||0,Math.floor(rem/10));rem-=b*10;g.c=c;g.b=b;g.h=rem}
+function shopGive(c,e){c.items=c.items||[];const d=e.d;
+ if(e.kind==="w"){c.items.push({id:uid(),name:d.n,cat:"Arme",qty:1,w:clone(d)});return}
+ if(e.kind==="a"){c.items.push({id:uid(),name:d.n,cat:"Armure",qty:1,a:{n:d.n,major:d.major,severe:d.severe,score:d.score,ev:d.ev,trm:clone(d.trm||{}),feat:d.feat||"",preset:d.k}});return}
+ if(e.src==="p"){const it={...clone(d),id:uid()},ex=it.cat==="Consommable"?c.items.find(y=>y.name===it.name&&y.cat==="Consommable"):null;if(ex)ex.qty=(+ex.qty||1)+(+it.qty||1);else c.items.push(it);return}
+ const ex=d.t==="C"?c.items.find(y=>y.name===d.n&&y.cat==="Consommable"):null;
+ if(ex)ex.qty=(+ex.qty||1)+1;else{const it={id:uid(),name:d.n,cat:d.t==="C"?"Consommable":(d.mods?"Relique":"Objet"),qty:1,note:d.note};if(d.use)it.use=d.use;if(d.mods){it.mods=clone(d.mods);it.equip=true}c.items.push(it)}}
+const shopNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function shopFiltered(F,gm){const q=shopNorm(F.q);let l=shopCat().filter(e=>e.kind===F.cat);
+ if((F.cat==="w"||F.cat==="a")&&F.tier)l=l.filter(e=>e.tier===F.tier);
+ if(!gm)l=l.filter(e=>!shopHidden(e)&&!shopLocked(e));
+ if(q)l=l.filter(e=>shopNorm(e.n+" "+(e.d.note||e.d.f||e.d.feat||"")).includes(q));
+ return l.sort((a,b)=>a.tier-b.tier||shopPrice(a)-shopPrice(b)||a.n.localeCompare(b.n,"fr"))}
+function shopStats(e){const d=e.d;
+ if(e.kind==="w")return `${esc(d.t)} &middot; ${esc(d.r)} &middot; ${esc(d.d)} ${d.dt==="mag"?"magiques":"physiques"} &middot; ${d.h===2?"deux mains":"une main"}${d.slot==="S"?" &middot; secondaire":""}`;
+ if(e.kind==="a")return `Seuils ${d.major} / ${d.severe} &middot; Armure ${d.score}${d.ev?` &middot; Esquive ${d.ev>0?"+":""}${d.ev}`:""}`;
+ return esc(d.note||"")}
+function shopCard(e,tot){const p=shopPrice(e),can=tot>=p,d=e.d,feat=e.kind==="w"?d.f:e.kind==="a"?d.feat:"",mj=!!((L.table.shop||{}).ov||{})[e.k];
+ return `<div class="scard"><div class="scard-top">${itemThumb(e.n,SHOP_CAT_IC[e.kind],54)}<div style="min-width:0;flex:1"><b class="scard-n">${esc(e.n)}</b> ${e.tier?`<span class="chip">Rang ${e.tier}</span>`:""}<div class="small muted">${shopStats(e)}</div></div></div>${feat?`<p class="small scard-f">${esc(feat)}</p>`:""}
+ <div class="scard-bot"><span class="price">${SHOP_COIN}<span>${shopFmt(p)}${mj?` <i class="chip">prix du MJ</i>`:""}</span></span><button class="btn sm ${can?"pri":""}" data-act="shopbuy" data-k="${esc(e.k)}" ${can?"":"disabled"}>${can?"Acheter":"Trop cher"}</button></div></div>`}
+function shopRowG(e){const t=L.table.shop||{},ov=(t.ov||{})[e.k],hid=(t.hide||{})[e.k],lock=shopLocked(e),base=shopBase(e);
+ return `<div class="srow ${ov?"ov":""} ${hid||lock?"off":""}">${itemThumb(e.n,SHOP_CAT_IC[e.kind],42)}<span class="small" style="flex:1;min-width:150px"><b>${esc(e.n)}</b> ${e.tier?`<span class="chip">Rang ${e.tier}</span>`:""}${hid?` <span class="chip neg">retiré</span>`:""}${lock?` <span class="chip neg">rang bloqué</span>`:""}<br><span class="muted">Standard${(+t.mult||1)!==1?" × "+(+t.mult):""} : ${shopFmt(base)}</span> &middot; prix : <b class="sfmt">${shopFmt(ov>0?ov:base)}</b></span>
+ <label class="f sprice">Prix (poignées)<input type="number" min="0" inputmode="numeric" data-shopov="${esc(e.k)}" value="${ov>0?ov:""}" placeholder="${base}"></label>
+ <button class="btn sm" data-act="shophide" data-k="${esc(e.k)}">${hid?"Remettre en vente":"Retirer"}</button></div>`}
+function shopRes(side){const gm=side==="g",F=gm?GSHOP_F:SHOP_F,l=shopFiltered(F,gm),shown=l.slice(0,F.n),tot=gm?0:shopTot((T()||{}).gold||{});
+ const body=gm?shown.map(shopRowG).join(""):`<div class="shopgrid">${shown.map(e=>shopCard(e,tot)).join("")}</div>`;
+ return (shown.length?body:`<p class="small muted">Aucun article.</p>`)+(l.length>shown.length?`<div style="text-align:center;margin-top:12px"><button class="btn" data-act="shopmore" data-s="${side}">Voir plus (${l.length-shown.length})</button></div>`:"")}
+function shopSearch(side,v){const F=side==="g"?GSHOP_F:SHOP_F;F.q=v;F.n=side==="g"?40:30;const el=document.getElementById("shopres-"+side);if(el)el.innerHTML=shopRes(side)}
+function shopChips(side){const F=side==="g"?GSHOP_F:SHOP_F,tmax=+((L.table.shop||{}).tmax)||4;
+ const cat=SHOP_CATS.map(([k,n])=>`<button class="${F.cat===k?"on":""}" data-act="shopf" data-s="${side}" data-f="cat" data-v="${k}">${n}</button>`).join("");
+ const tiers=(F.cat==="w"||F.cat==="a")?`<div class="schips"><span class="small muted">Rang</span>${[0,1,2,3,4].filter(t=>side==="g"||t===0||t<=tmax).map(t=>`<button class="${F.tier===t?"on":""}" data-act="shopf" data-s="${side}" data-f="tier" data-v="${t}">${t||"Tous"}</button>`).join("")}</div>`:"";
+ return `<div class="schips">${cat}</div>${tiers}<label class="f" style="margin-top:8px">Recherche<input value="${esc(F.q)}" placeholder="Ex. : épée, bouclier, potion" oninput="shopSearch('${side}',this.value)"></label>`}
+const shopSellPct=()=>{const s=(L.table.shop||{}).sell;return s==null||s===""?50:+s};
+function shopGain(g,p){g.h=(+g.h||0)+p;g.b=(+g.b||0)+Math.floor(g.h/10);g.h%=10;g.c=(+g.c||0)+Math.floor(g.b/10);g.b%=10}
+function shopMatch(it){const cat=shopCat();
+ if(it.cat==="Arme"&&it.w)return cat.find(e=>e.k==="w:"+it.w.id)||{k:"w:"+it.w.id,kind:"w",n:it.w.n,tier:it.w.tier||1,std:shopStdW(it.w),d:it.w};
+ if(it.cat==="Armure"&&it.a)return cat.find(e=>e.k==="a:"+it.a.preset)||{k:"a:"+it.a.preset,kind:"a",n:it.a.n,tier:it.a.tier||1,std:shopStdA({...it.a,tier:it.a.tier||1}),d:it.a};
+ return cat.find(e=>(e.kind==="c"||e.kind==="i")&&e.n===it.name)||null}
+function shopSell(e){const unit=shopPrice(e)/(e.src==="p"?(+e.d.qty||1):1);return Math.floor(unit*shopSellPct()/100)}
+function shopSellRows(c){return (c.items||[]).map((it,i)=>[it,i,shopMatch(it)]).filter(([it,i,e])=>e&&shopSell(e)>=1)}
+function shopSellHtml(c){const rows=shopSellRows(c);
+ return rows.length?rows.map(([it,i,e])=>`<div class="srow sell">${itemThumb(it.name,SHOP_CAT_IC[e.kind],44)}<span class="small" style="flex:1;min-width:150px"><b>${esc(it.name)}</b>${(+it.qty||1)>1?` <span class="chip">× ${it.qty}</span>`:""}${it.equip?` <span class="chip">porté</span>`:""}<br><span class="muted">${shopStats(e)}</span></span>
+ <span class="price">${SHOP_COIN}<span>${shopFmt(shopSell(e))}</span></span><button class="btn sm" data-act="shopsell" data-i="${i}">Vendre${(+it.qty||1)>1?" 1":""}</button></div>`).join(""):`<p class="small muted">Rien à vendre pour l’instant. Le marchand rachète les armes et armures rangées en inventaire, les potions et les objets du jeu, à ${shopSellPct()} % de leur prix. L’arme ou l’armure que vous portez doit d’abord être rangée.</p>`}
+function sShop(c,d){const t=L.table.shop||{},g=c.gold||{h:0,b:0,c:0},tot=shopTot(g),open=t.open!==false,log=c.shoplog||[];
+ return `<section class="box shophead"><div class="shophead-top"><span class="shopemb">${emblem("swords","#c9ccd8","#e8c36a",true)}</span><div style="min-width:0;flex:1"><h2 style="margin:0 0 4px">${esc(t.name||"Le marchand d’armes")}</h2><p class="small muted" style="margin:0;font-style:italic">${esc(t.talk||"Armes, armures, potions et curiosités. Les prix sont fermes, le MJ a toujours le dernier mot.")}</p></div></div>
+ <div class="purse"><div class="pcoin">${SHOP_COIN.replace('width="16" height="16"','width="30" height="30"')}<div><span class="small muted">Votre bourse</span><b>${shopFmt(tot)}</b></div></div><div class="pgrid"><span><b>${+g.h||0}</b>poignées</span><span><b>${+g.b||0}</b>bourses</span><span><b>${+g.c||0}</b>coffres</span></div></div><p class="small muted" style="margin:8px 0 0">10 poignées = 1 bourse, 10 bourses = 1 coffre.</p></section>
+ ${open?`<section class="box">${shopSellPct()>0?`<div class="schips mode"><button class="${SHOP_MODE==="buy"||shopSellPct()===0?"on":""}" data-act="shopmode" data-v="buy">Acheter</button><button class="${SHOP_MODE==="sell"?"on":""}" data-act="shopmode" data-v="sell">Vendre (${shopSellRows(c).length})</button></div>`:""}${SHOP_MODE==="sell"&&shopSellPct()>0?`<p class="small muted" style="margin:6px 0 0">Rachat à ${shopSellPct()} % du prix en vigueur. Deux clics pour confirmer.</p>${shopSellHtml(c)}`:`${shopChips("p")}<div id="shopres-p" style="margin-top:10px">${shopRes("p")}</div>`}</section>`:`<section class="box"><p>Le marchand a fermé boutique pour l’instant. Revenez quand le MJ la rouvrira.</p></section>`}
+ ${log.length?`<section class="box"><details class="fold"><summary>Historique (${log.length})</summary>${log.map(x=>`<div class="small" style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0"><span>${x.sell?"Vendu : ":"Acheté : "}${esc(x.n)}</span><span class="muted">${x.sell?"+ ":"− "}${shopFmt(x.p)}</span></div>`).join("")}</details></section>`:""}`}
+function gShop(){const t=L.table.shop||{},nOv=Object.keys(t.ov||{}).length,nH=Object.keys(t.hide||{}).length;
+ return `<section class="box"><h2>Marchand</h2><p class="small muted">Les prix standard sont une échelle indicative (en poignées), pas une table officielle. Ajustez tout : multiplicateur global, rang maximum, prix par article, articles retirés.</p>
+ <div class="row r3"><label class="f">Nom du marchand<input data-tp="shop.name" value="${esc(t.name||"")}" placeholder="Le marchand d’armes"></label>
+ <label class="f">Multiplicateur de prix<select data-tp="shop.mult" data-num data-r="all">${[.5,.75,1,1.25,1.5,2,3].map(m=>`<option value="${m}" ${(+t.mult||1)===m?"selected":""}>× ${m}</option>`).join("")}</select></label>
+ <label class="f">Rachat (revente aux joueurs)<select data-tp="shop.sell" data-num data-r="all">${[0,25,40,50,60,75,100].map(v=>`<option value="${v}" ${shopSellPct()===v?"selected":""}>${v?v+" % du prix":"Pas de rachat"}</option>`).join("")}</select></label>
+ <label class="f">Rang maximum en vente<select data-tp="shop.tmax" data-num data-r="all">${[1,2,3,4].map(r=>`<option value="${r}" ${(+t.tmax||4)===r?"selected":""}>Rang ${r}</option>`).join("")}</select></label></div>
+ <label class="f" style="margin-top:8px">Mot du marchand (affiché aux joueurs)<input data-tp="shop.talk" value="${esc(t.talk||"")}" placeholder="Ex. : Du solide, pas de l’illusion."></label>
+ <label class="small flexgap" style="margin-top:10px"><input type="checkbox" data-tp="shop.open" ${t.open===false?"":"checked"} style="width:auto">Boutique ouverte aux joueurs</label>
+ <div class="flexgap" style="margin-top:10px"><span class="small muted">${nOv} prix modifié${nOv>1?"s":""}, ${nH} article${nH>1?"s":""} retiré${nH>1?"s":""}.</span>${nOv?`<button class="btn sm" data-act="shopreset" data-k="ov">Remettre les prix standard</button>`:""}${nH?`<button class="btn sm" data-act="shopreset" data-k="hide">Tout remettre en vente</button>`:""}</div></section>
+ <section class="box"><h3 style="margin-top:0">Catalogue et prix</h3>${shopChips("g")}<div id="shopres-g" style="margin-top:10px">${shopRes("g")}</div></section>`}
+
 const KIT=()=>["Torche","Corde (15 m)","Rations"].map(n=>({...clone(ITEM_PRESETS.find(p=>p.name===n)),id:uid()}));
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function itemEffects(c){return (c.items||[]).filter(it=>it.equip&&(it.mods||[]).length).flatMap(it=>it.mods.map(m=>({name:it.name,src:it.cat,val:+m.val||0,adv:+m.adv||0,tgt:m.tgt,dur:"perm",on:true,item:true})))}
@@ -763,28 +883,30 @@ function customWeaponForm(){return `<details class="fold"><summary>Ajouter une a
  <label class="f">Mod. Esquive<input id="cw-ev" type="number" value="0"></label><label class="f">Mod. Armure<input id="cw-arm" type="number" value="0"></label></div>
  <label class="f" style="margin-top:8px">Propriété<input id="cw-f" placeholder="Ex. : Brutale, relancez les 1"></label>
  <div class="flexgap" style="margin-top:10px"><button class="btn sm pri" data-act="cweq" data-k="prim">Équiper en principale</button><button class="btn sm" data-act="cweq" data-k="sec">Équiper en secondaire</button><button class="btn sm" data-act="cweq" data-k="inv">Mettre dans l’inventaire</button></div></details>`}
-function itemRow(it,i,c){const isW=it.cat==="Arme"&&it.w;const equipable=!isW&&it.cat!=="Consommable";
+function itemRow(it,i,c){const isW=it.cat==="Arme"&&it.w,isA=it.cat==="Armure"&&it.a;const equipable=!isW&&!isA&&it.cat!=="Consommable";
  const mods=(it.mods||[]).map(m=>`<span class="chip ${+m.val<0||+m.adv<0?"neg":"pos"}">${effLabel(m)} &middot; ${EFF_TGT[m.tgt]||m.tgt}</span>`).join(" ");
  return `<div class="inv ${it.equip?"on":""}"><div class="inv-top"><div class="flexgap" style="min-width:0;flex:1">${itemThumb(it.name,it.cat,44)}<span class="tagcat">${esc(it.cat)}</span><input class="inv-name" data-p="items.${i}.name" value="${esc(it.name)}" aria-label="Nom de l’objet"></div>
  <div class="flexgap"><div class="qty"><button class="btn sm" data-act="itemqty" data-i="${i}" data-k="-1" aria-label="Moins">−</button><b>${it.qty??1}</b><button class="btn sm" data-act="itemqty" data-i="${i}" data-k="1" aria-label="Plus">+</button></div>
  ${equipable?`<button class="btn sm ${it.equip?"pri":""}" data-act="itemequip" data-i="${i}">${it.equip?"Porté":"Porter"}</button>`:""}
  ${it.cat==="Consommable"?`<button class="btn sm pri" data-act="itemuse" data-i="${i}">Utiliser</button>`:""}
  ${isW?`<button class="btn sm" data-act="wield" data-i="${i}" data-k="prim">En main principale</button><button class="btn sm" data-act="wield" data-i="${i}" data-k="sec">En secondaire</button>`:""}
+ ${isA?`<button class="btn sm pri" data-act="wearA" data-i="${i}">Porter l’armure</button>`:""}
  <button class="btn sm danger" data-act="itemdel" data-i="${i}" aria-label="Supprimer l’objet">✕</button></div></div>
  ${isW?`<p class="small muted" style="margin:6px 0 0">${esc(it.w.t)} &middot; ${esc(it.w.r)} &middot; ${esc(it.w.d)} ${it.w.dt} &middot; ${it.w.h===2?"deux mains":"une main"}${it.w.f?" &middot; "+esc(it.w.f):""}</p>`:""}
+ ${isA?`<p class="small muted" style="margin:6px 0 0">Seuils ${it.a.major} / ${it.a.severe} &middot; Armure ${it.a.score}${it.a.ev?` &middot; Esquive ${it.a.ev>0?"+":""}${it.a.ev}`:""}${it.a.feat?" &middot; "+esc(it.a.feat):""}</p>`:""}
  ${mods?`<div class="flexgap" style="margin-top:6px">${mods}${it.equip?"":`<span class="small muted">inactif tant qu’il n’est pas porté</span>`}</div>`:""}
  ${it.note?`<p class="small muted" style="margin:6px 0 0">${esc(it.note)}</p>`:""}
- ${!isW?`<details class="fold sm"><summary>Effets de l’objet</summary>
+ ${!isW&&!isA?`<details class="fold sm"><summary>Effets de l’objet</summary>
   ${(it.mods||[]).map((m,j)=>`<div class="row r3" style="margin-top:8px"><label class="f">Bonus<input type="number" data-p="items.${i}.mods.${j}.val" data-num data-r="all" value="${m.val}"></label><label class="f">Avantage<select data-p="items.${i}.mods.${j}.adv" data-num data-r="all"><option value="0" ${+m.adv===0?"selected":""}>Aucun</option><option value="1" ${+m.adv===1?"selected":""}>Avantage</option><option value="-1" ${+m.adv===-1?"selected":""}>Désavantage</option></select></label><label class="f">Sur<select data-p="items.${i}.mods.${j}.tgt" data-r="all">${Object.entries(EFF_TGT).map(([k,v])=>`<option value="${k}" ${m.tgt===k?"selected":""}>${v}</option>`).join("")}</select></label><button class="btn sm danger" data-act="itemmoddel" data-i="${i}" data-k="${j}" style="align-self:end">Retirer</button></div>`).join("")}
   ${it.cat==="Consommable"?`<div class="row r3" style="margin-top:8px"><label class="f">À l’utilisation<select data-p="items.${i}.use.kind" data-r="all">${Object.entries(USE_KINDS).map(([k,v])=>`<option value="${k}" ${it.use?.kind===k?"selected":""}>${v}</option>`).join("")}</select></label><label class="f">Dés ou valeur<input data-p="items.${i}.use.dice" value="${esc(it.use?.dice||"")}" placeholder="1d4"></label></div>`:`<button class="btn sm" data-act="itemmodadd" data-i="${i}" style="margin-top:8px">+ Ajouter un effet</button>`}
   <label class="f" style="margin-top:8px">Note<input data-p="items.${i}.note" value="${esc(it.note||"")}"></label></details>`:""}
  </div>`}
 function sInv(c,d){const g=c.gold,items=c.items||[];const invW=items.filter(x=>x.cat==="Arme").length;
  const groups=ITEM_CATS.map(cat=>[cat,items.map((it,i)=>[it,i]).filter(([it])=>it.cat===cat)]).filter(([,l])=>l.length);
- return `<section class="box"><h2>Inventaire</h2><p class="small muted">Les objets portés appliquent leurs bonus et malus partout (jets, défense, dégâts). Les consommables s’utilisent d’un clic.${invW>2?` <span class="warn">Règle : 2 armes au plus en plus de celles en main (vous en avez ${invW}).</span>`:""}</p>
+ return `<section class="box"><h2>Inventaire</h2><div class="shopnudge"><span>Besoin d’équipement ? Armes, armures, potions et objets du jeu.</span><button class="btn sm pri" data-tab="marchand">Aller chez le marchand</button></div><p class="small muted">Les objets portés appliquent leurs bonus et malus partout (jets, défense, dégâts). Les consommables s’utilisent d’un clic.${invW>2?` <span class="warn">Règle : 2 armes au plus en plus de celles en main (vous en avez ${invW}).</span>`:""}</p>
  ${groups.map(([cat,l])=>`<h3>${cat}${cat==="Relique"?" (une seule active)":""}</h3>${l.map(([it,i])=>itemRow(it,i,c)).join("")}`).join("")||`<p class="small muted">Inventaire vide.</p>`}</section>
  <section class="box"><h2>Ajouter un objet</h2><h3>Modèles</h3><div class="flexgap">${ITEM_PRESETS.map((p,i)=>`<button class="btn sm" data-act="itempreset" data-i="${i}">${esc(p.name)}</button>`).join("")}</div>${lootPicker()}
- <h3>Objet personnalisé</h3><div class="row r3"><label class="f">Nom<input id="it-n" placeholder="Ex. : Cape d’ombre"></label><label class="f">Catégorie<select id="it-c">${ITEM_CATS.filter(x=>x!=="Arme").map(x=>`<option>${x}</option>`).join("")}</select></label><label class="f">Quantité<input id="it-q" type="number" value="1" min="1"></label>
+ <h3>Objet personnalisé</h3><div class="row r3"><label class="f">Nom<input id="it-n" placeholder="Ex. : Cape d’ombre"></label><label class="f">Catégorie<select id="it-c">${ITEM_CATS.filter(x=>x!=="Arme"&&x!=="Armure").map(x=>`<option>${x}</option>`).join("")}</select></label><label class="f">Quantité<input id="it-q" type="number" value="1" min="1"></label>
  <label class="f">Bonus ou malus<input id="it-v" type="number" value="0"></label><label class="f">Avantage<select id="it-a"><option value="0">Aucun</option><option value="1">Avantage</option><option value="-1">Désavantage</option></select></label><label class="f">Sur<select id="it-t">${Object.entries(EFF_TGT).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label></div>
  <label class="f" style="margin-top:8px">Note<input id="it-note" placeholder="Ex. : se dissipe en plein soleil"></label><button class="btn pri" data-act="itemadd" style="margin-top:10px">Ajouter</button></section>
  <section class="box"><h2>Or</h2><div class="row r3">${fld("Poignées","gold.h",g.h,"number","data-num")}${fld("Bourses","gold.b",g.b,"number","data-num")}${fld("Coffres","gold.c",g.c,"number","data-num")}</div><p class="small muted" style="margin-top:6px">10 poignées = 1 bourse, 10 bourses = 1 coffre.</p>${area("Notes d’inventaire","inv",c.inv,3)}${fld("Bonus d’Esquive divers","extraEv",c.extraEv,"number",'data-num data-r="all"')}</section>`}
@@ -802,7 +924,14 @@ function equipEditor(c){const d=derive(c);const wiz=L.view==="wizard";
 const tier=l=>l>=8?4:l>=5?3:l>=2?2:1;
 function advCount(c,k){let n=0;for(let l=2;l<=c.level;l++)(c.adv[l]||[]).forEach(x=>{if(x===k)n++});return n}
 function scTrait(c){const s=CLASSES[c.classe]?.subs[c.sub];return s?s.sc:""}
-function effTraits(c){const out={};TRAITS.forEach(([k])=>out[k]=+(c.traits[k].v??0));
+/* Cumul des traits : +1 par niveau choisi (c.tup), marques effacées aux niveaux 5 et 8, bonus conservé */
+const tupLo=l=>l>=8?8:l>=5?5:2;
+const tupHas=(c,l)=>((c.adv||{})[l]||[]).includes("trait");
+function tupCount(c,k){let n=0;for(let l=2;l<=(+c.level||1);l++)if(tupHas(c,l))((c.tup||{})[l]||[]).forEach(x=>{if(x===k)n++});return n}
+function tupMarkedTo(c,k,top,from){for(let l=from;l<=top;l++)if(tupHas(c,l)&&((c.tup||{})[l]||[]).includes(k))return true;return false}
+const tupMarked=(c,k)=>tupMarkedTo(c,k,+c.level||1,tupLo(+c.level||1));
+const markedT=(c,k)=>!!c.traits[k].m||tupMarked(c,k);
+function effTraits(c){const out={};TRAITS.forEach(([k])=>out[k]=+(c.traits[k].v??0)+tupCount(c,k));
  [c.armor,c.prim,c.sec].forEach(o=>{if(o&&o.trm)for(const k in o.trm)out[k]+=o.trm[k]});return out}
 function derive(c){
  const cl=CLASSES[c.classe];if(!cl)return null;const L_=+c.level||1;
@@ -932,7 +1061,7 @@ async function buildSheetPdf(c){
   label(x+tw6/2,y+12,n,{align:"center",color:INK});P.text(x+tw6/2,y+38,sign(v),{size:20,font:"B",align:"center",color:ACC});
   if(v!==base)P.text(x+tw6/2,y+47,"base "+sign(base),{size:6.5,color:MUT,align:"center"});
   P.wrap(verbs,tw6-8,6.3).slice(0,2).forEach((l,j)=>P.text(x+tw6/2,y+55+j*7.4,l,{size:6.3,color:MUT,align:"center"}));
-  P.rect(x+tw6-11,y+5,6,6,{stroke:MUT,lw:.6,r:1,fill:c.traits[k].m?INK:null})});
+  P.rect(x+tw6-11,y+5,6,6,{stroke:MUT,lw:.6,r:1,fill:markedT(c,k)?INK:null})});
  y+=th+12;
  /* Santé | Expériences, Or */
  const lw=CW*0.56,rw=CW-lw-12,rx2=M+lw+12;let ly=head(M,y,lw,"Dégâts et santé");
@@ -978,7 +1107,7 @@ async function buildSheetPdf(c){
  if(!items.length&&!c.inv){P.text(M,y+8,"Inventaire vide.",{size:8,color:MUT});y+=16}
  y+=4;const eff=(c.effects||[]).filter(e=>e.on);if(eff.length){section("Bonus et malus actifs","#4d4766");eff.forEach(e=>{ensure(14);const v=[((+e.val)?sign(+e.val):""),((+e.adv)?(e.adv>0?"Avantage":"Désavantage"):"")].filter(Boolean).join(" ");
   P.text(M,y+8,e.name,{size:8.5,font:"B",max:150});P.text(M+160,y+8,v||"-",{size:8.5,font:"B",color:(+e.val<0||+e.adv<0)?"#c0392b":"#2e7d4f"});P.text(M+230,y+8,(EFF_TGT[e.tgt]||e.tgt)+"  ·  "+(EFF_DUR[e.dur]||e.dur)+(e.dur==="uses"?" ("+(e.uses||1)+")":""),{size:7.8,color:MUT,max:CW-230});y+=14});y+=4}
- const advs=[];for(let l=2;l<=c.level;l++){const a=((c.adv||{})[l]||[]).filter(Boolean);if(a.length)advs.push("Niveau "+l+" : "+a.map(k=>ADVOPT[k]||k).join(", "))}
+ const advs=[];for(let l=2;l<=c.level;l++){const a=((c.adv||{})[l]||[]).filter(Boolean);if(a.length)advs.push("Niveau "+l+" : "+a.map(k=>{const tt=((c.tup||{})[l]||[]).filter(Boolean);return k==="trait"&&tt.length?"+1 "+tt.map(x=>TN[x]).join(" et "):(ADVOPT[k]||k)}).join(", "))}
  {section("Progression par rang","#4d4766");const OPTS=[["trait",3],["hp",2],["stress",2],["exp",1],["card",1],["evasion",1],["sub",1],["prof",1],["multi",1]],TR3=[[2,4],[5,7],[8,10]],cw3=(CW-16)/3;ensure(14+OPTS.length*13+26);
   TR3.forEach(([a,b],ti)=>{const x=M+ti*(cw3+8);P.rect(x,y,cw3,14,{fill:SOFT,r:3});P.text(x+6,y+10,"Rang "+(ti+2)+"  ·  niveaux "+a+" à "+b,{size:7.6,font:"B"});
    let yy=y+20;OPTS.forEach(([k,n])=>{if((k==="sub"||k==="multi")&&ti===0){yy+=13;return}let got=0;for(let l=a;l<=Math.min(b,c.level);l++)((c.adv||{})[l]||[]).forEach(v=>{if(v===k)got++});if(k==="prof"||k==="multi")got=Math.ceil(got/2);
@@ -1136,7 +1265,7 @@ function wStory(c){const cl=CLASSES[c.classe];
  ${area("Connexions","bg.links",c.bg.links,3)}${area("Origines, secret et accroche","bg.notes",c.bg.notes,5)}</section>`}
 
 /* ---------- Fiche ---------- */
-const STABS=[["fiche","Fiche"],["recap","Récap jets"],["jets","Jets & dégâts"],["cartes","Cartes"],["equip","Équipement"],["inv","Inventaire"],["prog","Progression"],["histoire","Histoire"]];
+const STABS=[["fiche","Fiche"],["recap","Récap jets"],["jets","Jets & dégâts"],["cartes","Cartes"],["equip","Équipement"],["inv","Inventaire"],["marchand","Marchand"],["prog","Progression"],["histoire","Histoire"]];
 /* Thème : Auto (suit le téléphone), Nuit, Parchemin */
 const THEMES=["auto","nuit","parchemin"],THEME_N={auto:"Thème auto",nuit:"Thème Nuit",parchemin:"Thème Parchemin"};
 function themePref(){try{return localStorage.getItem("dh-theme")||"auto"}catch(e){return"auto"}}
@@ -1147,14 +1276,14 @@ try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyT
 const BNAV_IC={fiche:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',cartes:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="7" height="12" rx="1.5"/><rect x="12" y="4" width="7" height="12" rx="1.5" transform="rotate(8 15 10)"/></svg>',jets:'<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 21 7v10l-9 5-9-5V7Z"/><path d="M12 2v20M3 7l9 5 9-5"/></svg>',inv:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v9H3Z"/><path d="M3 12h18M10.5 10.5h3v3h-3Z"/></svg>',plus:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'};
 function vitBar(c,d){const t=L.table||{},f=Math.max(0,Math.min(12,+t.fear||0));
  return `<div class="vit"><span class="av" style="background:${esc(c.color||"#5b3a9e")}" aria-hidden="true">${esc(String(c.name||"?").trim().slice(0,1).toUpperCase())}</span><span class="nm">${esc(c.name||"Sans nom")}</span><button class="ch hp" data-tab="fiche">PV ${c.hp||0}/${d.hp}</button><button class="ch st" data-tab="fiche">Stress ${c.stress||0}/${d.st}</button><button class="ch ho" data-tab="fiche">Espoir ${c.hope||0}</button><span class="ch fe" role="img" aria-label="Peur du MJ ${f} sur 12">Peur ${f}</span></div>`}
-function bottomNav(){const more=["recap","equip","prog","histoire"].includes(L.tab);
+function bottomNav(){const more=["recap","equip","marchand","prog","histoire"].includes(L.tab);
  const it=(k,n,cls)=>`<button class="${cls||""} ${L.tab===k?"on":""}" data-tab="${k}">${k==="jets"?`<span class="fab">${BNAV_IC.jets}</span>`:BNAV_IC[k]}${n}</button>`;
  return `<nav class="bnav" aria-label="Navigation de la fiche">${it("fiche","Fiche")}${it("cartes","Cartes")}${it("jets","Lancer","roll")}${it("inv","Inventaire")}<button class="${more?"on":""}" data-act="more" aria-expanded="${!!L.more}">${BNAV_IC.plus}Plus</button></nav>
- <div class="bshade ${L.more?"on":""}" data-act="more"></div><div class="bsheet ${L.more?"on":""}" role="dialog" aria-label="Plus d’options"><span class="grab"></span>${[["recap","Récap jets"],["equip","Équipement"],["prog","Progression"],["histoire","Histoire"]].map(([k,n])=>`<button class="${L.tab===k?"on":""}" data-tab="${k}">${n}</button>`).join("")}<button data-act="pdf">Fiche PDF</button><button type="button" onclick="cycleTheme()">Changer de thème</button><button data-act="home">← Retour à l’accueil</button></div>`}
+ <div class="bshade ${L.more?"on":""}" data-act="more"></div><div class="bsheet ${L.more?"on":""}" role="dialog" aria-label="Plus d’options"><span class="grab"></span>${[["recap","Récap jets"],["equip","Équipement"],["marchand","Marchand"],["prog","Progression"],["histoire","Histoire"]].map(([k,n])=>`<button class="${L.tab===k?"on":""}" data-tab="${k}">${n}</button>`).join("")}<button data-act="pdf">Fiche PDF</button><button type="button" onclick="cycleTheme()">Changer de thème</button><button data-act="home">← Retour à l’accueil</button></div>`}
 
 function renderSheet(){const c=T();if(!c){L.view="home";return renderHome()}
  const d=derive(c);const ro=!canWrite(c);
- const tab={fiche:sFiche,recap:sRecap,jets:sJets,cartes:sCartes,equip:(c,d)=>equipEditor(c),inv:(c,d)=>sInv(c,d),prog:sProg,histoire:sHist}[L.tab]||sFiche;
+ const tab={fiche:sFiche,recap:sRecap,jets:sJets,cartes:sCartes,equip:(c,d)=>equipEditor(c),inv:(c,d)=>sInv(c,d),marchand:(c,d)=>sShop(c,d),prog:sProg,histoire:sHist}[L.tab]||sFiche;
  return `<div class="sheetlay"><nav class="tabs"><button data-act="home">← Retour</button>${STABS.map(([k,n])=>`<button class="${L.tab===k?"on":""}" data-tab="${k}">${n}</button>`).join("")}<button data-act="pdf" title="Télécharger la fiche complète en PDF, à jour">Fiche PDF</button></nav><div class="sheetmain">${vitBar(c,d)}
  ${ro?`<div class="note fear" style="margin-bottom:12px">Lecture seule : ce personnage appartient à un autre joueur.</div>`:""}
  <fieldset ${ro?"disabled":""}>${tab(c,d)}</fieldset></div></div>${bottomNav()}`}
@@ -1163,7 +1292,7 @@ function sFiche(c,d){const cl=CLASSES[c.classe],sb=cl.subs[c.sub],a1=ANC[c.anc1]
  <div class="grid"><div class="col">
  <section class="box"><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center"><div class="portrait">${portrait(c)}</div>
   <div style="min-width:0">${fld("Nom","name",c.name)}<p class="small muted" style="margin:6px 0 0">${cl.n} &middot; ${sb.n} &middot; ${ANC[c.anc1].n}${c.anc2&&c.anc2!==c.anc1?" / "+ANC[c.anc2].n:""} &middot; ${cm.n}<br>Niveau ${c.level} &middot; Rang ${d.tier} &middot; Incantation : <b>${sb.sc||"aucune"}</b> &middot; ${cl.dom.map(x=>`<b style="color:${DOMCOL[x]}">${x}</b>`).join(" &amp; ")}</p></div></div></section>
- <section class="box"><h2>Traits</h2><div class="traits">${TRAITS.map(([k,n,v])=>`<div class="trait"><b>${n}</b><input type="number" min="-3" max="8" data-p="traits.${k}.v" data-num value="${c.traits[k].v??0}" aria-label="${n}">${d.tr[k]!==+(c.traits[k].v??0)?`<span class="warn" style="font-size:.72rem">effectif ${sign(d.tr[k])}</span>`:""}<span class="verbs">${v}</span><button type="button" class="btn sm troll" data-act="quickroll" data-k="${k}">Lancer</button><label><input type="checkbox" data-p="traits.${k}.m" ${c.traits[k].m?"checked":""}>marqué</label></div>`).join("")}</div></section>
+ <section class="box"><h2>Traits</h2><div class="traits">${TRAITS.map(([k,n,v])=>`<div class="trait"><b>${n}</b><input type="number" min="-3" max="8" data-p="traits.${k}.v" data-num value="${c.traits[k].v??0}" aria-label="${n}">${tupCount(c,k)?`<span class="small muted">base ${sign(+(c.traits[k].v??0))} + ${tupCount(c,k)} niv.</span>`:""}${d.tr[k]!==+(c.traits[k].v??0)+tupCount(c,k)?`<span class="warn" style="font-size:.72rem">effectif ${sign(d.tr[k])}</span>`:""}<span class="verbs">${v}</span><button type="button" class="btn sm troll" data-act="quickroll" data-k="${k}">Lancer</button><label><input type="checkbox" data-p="traits.${k}.m" ${markedT(c,k)?"checked":""} ${tupMarked(c,k)?"disabled":""}>marqué</label></div>`).join("")}</div></section>
  <section class="box"><h2>Défense</h2><div class="stats"><div class="stat"><small>Esquive</small><strong>${d.ev}</strong></div><div class="stat"><small>Armure</small><strong>${d.armor}</strong></div><div class="stat"><small>Compétence</small><strong>${d.prof}</strong></div><div class="stat"><small>Niveau</small><strong>${c.level}</strong></div></div>
   <h3>Seuils de dégâts</h3><div class="thresh"><span class="seg">Mineurs &middot; 1 PV</span><span class="num">${d.major}</span><span class="seg">Majeurs &middot; 2 PV</span><span class="num">${d.severe}</span><span class="seg">Graves &middot; 3 PV</span></div>
   <h3>Armes</h3>${[c.prim,c.sec].filter(Boolean).map(w=>`<p class="small"><b>${esc(w.n)}</b> &middot; ${w.t} ${sign(d.tr[TK[w.t]]??0)} &middot; ${w.r} &middot; <b>${d.prof}${w.d}</b> ${w.dt}${w.f?` &middot; <span class="muted">${esc(w.f)}</span>`:""}</p>`).join("")||`<p class="small muted">Aucune arme.</p>`}
@@ -1267,12 +1396,14 @@ function sCartes(c,d){const cl=CLASSES[c.classe];const load=c.cards.filter(x=>x.
  <div class="row"><label class="f">Ajouter une carte (niveau ${c.level} ou moins)<select id="addc"><option value="">Choisir…</option>${(()=>{const own=new Set(c.cards.map(x=>x.name));let h="";for(let lv=1;lv<=c.level;lv++){const l=LIB.filter(x=>x[3]===lv&&cl.dom.includes(x[2])&&!own.has(x[1]));if(l.length)h+=`<optgroup label="Niveau ${lv}">${l.map(x=>`<option value="${esc(x[1])}">${x[2]} · ${esc(x[1])} (${x[4]}, rappel ${x[5]})</option>`).join("")}</optgroup>`}return h})()}<option value="__custom">Carte personnalisée…</option></select></label></div>
  <div class="flexgap" style="margin-top:8px"><button class="btn pri" data-act="addcard">Ajouter</button><button class="btn" data-act="addblank">Carte vierge (niveau supérieur)</button></div></section></div>
  <div class="col"><section class="box"><h2>Caveau</h2>${c.cards.map((x,i)=>x.loc==="vault"?card(x,i):"").join("")||`<p class="small muted">Cartes inactives.</p>`}</section></div></div>`}
+function tupPick(c,l){const tp=(c.tup||{})[l]||["",""];
+ return `<div class="adv"><b class="small">Traits +1</b>${[0,1].map(j=>`<select data-tup="${l}" data-k="${j}" aria-label="Trait amélioré ${j+1} au niveau ${l}"><option value="">Choisir…</option>${TRAITS.filter(([k])=>k===tp[j]||(!tupMarkedTo(c,k,l-1,tupLo(l))&&tp[1-j]!==k)).map(([k,n])=>`<option value="${k}" ${tp[j]===k?"selected":""}>${n}</option>`).join("")}</select>`).join("")}</div>`}
 function sProg(c,d){let rows="";for(let l=2;l<=10;l++){const a=c.adv[l]||["",""],t=tier(l),locked=l>c.level,both=a.includes("prof")||a.includes("multi"),bad=a.some(x=>(x==="sub"||x==="multi")&&t<3);
- rows+=`<div class="adv" style="${locked?"opacity:.45":""}"><b>Niv. ${l}</b><select data-adv="${l}" data-k="0" ${locked?"disabled":""} aria-label="Niveau ${l} choix 1">${optsObj(ADVOPT,a[0]||"",v=>v)}</select><select data-adv="${l}" data-k="1" ${locked||both?"disabled":""} aria-label="Niveau ${l} choix 2">${optsObj(ADVOPT,both?"":(a[1]||""),v=>v)}</select></div>${bad?`<p class="warn">Niveau ${l} : option réservée au rang 3 et plus.</p>`:""}${[2,5,8].includes(l)&&!locked?`<p class="okc small">Palier : +1 Compétence, nouvelle Expérience à +2${l>2?", traits marqués effacés":""}.</p>`:""}`}
+ rows+=`<div class="adv" style="${locked?"opacity:.45":""}"><b>Niv. ${l}</b><select data-adv="${l}" data-k="0" ${locked?"disabled":""} aria-label="Niveau ${l} choix 1">${optsObj(ADVOPT,a[0]||"",v=>v)}</select><select data-adv="${l}" data-k="1" ${locked||both?"disabled":""} aria-label="Niveau ${l} choix 2">${optsObj(ADVOPT,both?"":(a[1]||""),v=>v)}</select></div>${!locked&&a.includes("trait")?tupPick(c,l):""}${bad?`<p class="warn">Niveau ${l} : option réservée au rang 3 et plus.</p>`:""}${[2,5,8].includes(l)&&!locked?`<p class="okc small">Palier : +1 Compétence, nouvelle Expérience à +2${l>2?", traits marqués effacés":""}.</p>`:""}`}
  return `<div class="grid"><div class="col"><section class="box"><h2>Montée de niveau</h2><p class="small muted">Chaque niveau : 2 améliorations, +1 à tous les seuils (automatique) et une nouvelle carte de domaine de votre niveau ou inférieur.</p>
  <div class="flexgap" style="margin-bottom:14px"><button class="btn pri" data-act="levelup" ${c.level>=10?"disabled":""}>Passer au niveau ${Math.min(10,c.level+1)}</button>${c.level>1?`<button class="btn sm" data-act="leveldown">Revenir au niveau ${c.level-1}</button>`:""}</div>${rows}</section></div>
  <div class="col"><section class="box"><h2>Récapitulatif</h2><div class="stats">${[["Rang",d.tier],["Compétence",d.prof],["PV max",d.hp],["Stress max",d.st],["Esquive",d.ev],["Cartes",d.cards],["Expériences",d.exps],["Seuils",d.major+"/"+d.severe]].map(([a,b])=>`<div class="stat"><small>${a}</small><strong>${b}</strong></div>`).join("")}</div>
- <p class="small" style="margin-top:10px">« +1 à deux traits » et « +1 à deux Expériences » se reportent à la main dans l’onglet Fiche. Cochez « marqué » sur les traits améliorés.</p></section></div></div>`}
+ <h3>Traits : cumul</h3><div class="scroll"><table class="t"><thead><tr><th>Trait</th><th>Base</th><th>Niveaux</th><th>Total</th><th>Marqué</th></tr></thead><tbody>${TRAITS.map(([k,n])=>`<tr><td>${n}</td><td>${sign(+(c.traits[k].v??0))}</td><td>${tupCount(c,k)?"+"+tupCount(c,k):"0"}</td><td><b>${sign(d.tr[k])}</b></td><td>${markedT(c,k)?"oui":"non"}</td></tr>`).join("")}</tbody></table></div><p class="small muted" style="margin-top:10px">« +1 à deux traits » : choisissez les deux traits au niveau concerné, le cumul se fait tout seul. Les marques s’effacent aux niveaux 5 et 8, le bonus reste. « +1 à deux Expériences » se reporte à la main dans l’onglet Fiche.</p></section></div></div>`}
 function sHist(c){const cl=CLASSES[c.classe];return `<div class="grid"><div class="col"><section class="box"><h2>Portrait</h2><div style="max-width:220px" class="portrait">${portrait(c)}</div><div class="flexgap" style="margin-top:10px"><label class="btn sm">Changer l’image<input type="file" accept="image/*" data-upload hidden></label>${c.photo?`<button class="btn sm danger" data-act="nophoto">Retirer</button>`:""}</div></section>
  <section class="box"><h2>Apparence</h2>${storyBtns()}${area("Description","bg.look",c.bg.look,4)}</section>
  <section class="box"><h2>Questions de background</h2>${cl.q.map((q,i)=>area(q,"bg.answers."+i,c.bg.answers[i]||"",2)).join("")}</section></div>
@@ -1333,9 +1464,9 @@ function gScenario(){const S=L_SCN,busyAll=!!SCN_BUSY.all;
  ${S.acts.length?`<div class="flexgap" style="margin:4px 0 16px"><button class="btn" onclick="scnAdd()">Ajouter un acte</button></div>`:""}</div>`}
 
 /* =================== VUE MJ =================== */
-const GTABS=[["table","Table"],["rencontre","Rencontre"],["butin","Butin"],["scenario","Scénario"],["regles","Règles"],["notes","Notes privées"]];
+const GTABS=[["table","Table"],["rencontre","Rencontre"],["butin","Butin"],["marchand","Marchand"],["scenario","Scénario"],["regles","Règles"],["notes","Notes privées"]];
 function renderGM(){if(!L.me.canEdit)return `<div class="note fear">L’espace MJ est réservé au propriétaire et aux éditeurs de cette page.</div>`;
- const tab={table:gTable,rencontre:gEnc,butin:()=>`<div style="max-width:820px">${gLoot()}</div>`,scenario:gScenario,regles:gRules,notes:gNotes,admin:gAdmin}[L.gtab]||gTable;
+ const tab={table:gTable,rencontre:gEnc,butin:()=>`<div style="max-width:820px">${gLoot()}</div>`,marchand:()=>`<div style="max-width:980px">${gShop()}</div>`,scenario:gScenario,regles:gRules,notes:gNotes,admin:gAdmin}[L.gtab]||gTable;
  return `<nav class="tabs">${(SRV.on?GTABS.concat([["admin","Admin"]]):GTABS).map(([k,n])=>`<button class="${L.gtab===k?"on":""}" data-gtab="${k}">${n}</button>`).join("")}</nav>${tab()}`}
 function pendingFear(){const t=L.table,cnt=t.counted||{};let n=0;L.chars.forEach(c=>(c.rolls||[]).forEach(r=>{if(r.fear&&r.ts&&r.ts>(cnt[c.id]||0))n++}));return n}
 function gTable(){const t=L.table;const pf=L.mode==="db"?pendingFear():0;
@@ -1546,6 +1677,8 @@ function onField(e){const el=e.target;
  if(el.dataset.gm!==undefined){L.gm=el.value;saveGm();return}
  if(el.dataset.adv){const c=T();const l=el.dataset.adv;c.adv[l]=c.adv[l]||["",""];c.adv[l][+el.dataset.k]=el.value;if(["prof","multi"].includes(el.value))c.adv[l][1-el.dataset.k]="";persist();render();return}
  if(el.dataset.tp){let v=el.type==="checkbox"?el.checked:el.value;if("num" in el.dataset)v=v===""?0:+v;setP(L.table,el.dataset.tp,v);saveTable();if(el.type==="checkbox"||el.dataset.r==="all")render();return}
+ if(el.dataset.shopov!==undefined){const t=shopT(),k=el.dataset.shopov,v=Math.round(+el.value);t.ov=t.ov||{};if(v>0)t.ov[k]=v;else delete t.ov[k];saveTable();const row=el.closest(".srow");if(row){row.classList.toggle("ov",v>0);const e=shopCat().find(x=>x.k===k),f=row.querySelector(".sfmt");if(e&&f)f.textContent=shopFmt(v>0?v:shopBase(e))}return}
+ if(el.dataset.tup){const c=T();if(!c)return;const l=+el.dataset.tup,j=+el.dataset.k;c.tup=c.tup||{};const a=(c.tup[l]||["",""]).slice();a[j]=el.value;if(a[0]&&a[0]===a[1])a[1-j]="";c.tup[l]=a;persist();render();return}
  if(el.dataset.tpa){setP(L.table,el.dataset.p,el.value);saveTable();return}
  const p=el.dataset.p;if(!p)return;const c=T();if(!c)return;
  let v=el.type==="checkbox"?el.checked:el.value;
@@ -1648,6 +1781,21 @@ document.addEventListener("click",e=>{
    const why=weaponOk(c,w,k);if(why&&!why.startsWith("Arme à deux mains")){toast(why);return}
    c.items=c.items||[];if(c[k])c.items.push({id:uid(),name:c[k].n,cat:"Arme",qty:1,w:c[k]});c[k]=w;if(k==="prim"&&w.h===2&&c.sec){c.items.push({id:uid(),name:c.sec.n,cat:"Arme",qty:1,w:c.sec});c.sec=null}toast(n+" en main.");break}
 
+  case "shopf":{const F=b.dataset.s==="g"?GSHOP_F:SHOP_F;if(b.dataset.f==="cat"){F.cat=b.dataset.v;F.tier=0}else F.tier=+b.dataset.v;F.n=b.dataset.s==="g"?40:30;render();return}
+  case "shopmore":{const F=b.dataset.s==="g"?GSHOP_F:SHOP_F;F.n+=b.dataset.s==="g"?40:30;const el=document.getElementById("shopres-"+b.dataset.s);if(el)el.innerHTML=shopRes(b.dataset.s);return}
+  case "shopbuy":{if(!c)return;const e=shopCat().find(x=>x.k===b.dataset.k),t=L.table.shop||{};if(!e)return;
+   if(t.open===false){toast("Le marchand est fermé.");return}
+   if(shopHidden(e)||shopLocked(e)){toast("Cet article n’est pas en vente.");return}
+   const p=shopPrice(e),g=c.gold=c.gold||{h:0,b:0,c:0};if(shopTot(g)<p){toast("Pas assez d’or : il vous manque "+shopFmt(p-shopTot(g))+".");return}
+   shopPay(g,p);shopGive(c,e);c.shoplog=[{n:e.n,p,at:Date.now()}].concat(c.shoplog||[]).slice(0,15);toast(e.n+" acheté pour "+shopFmt(p)+".");break}
+  case "shopmode":{SHOP_MODE=b.dataset.v;render();return}
+  case "shopsell":{if(!c)return;const it=(c.items||[])[i];if(!it)return;const e=shopMatch(it),t=L.table.shop||{};if(!e||t.open===false||shopSellPct()===0)return;const p=shopSell(e);if(p<1)return;
+   if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer ?";b.classList.add("danger");setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.classList.remove("danger");b.textContent=(+it.qty||1)>1?"Vendre 1":"Vendre"}},3500);return}
+   if((+it.qty||1)>1&&it.cat==="Consommable")it.qty=+it.qty-1;else c.items.splice(i,1);
+   shopGain(c.gold=c.gold||{h:0,b:0,c:0},p);c.shoplog=[{n:it.name,p,at:Date.now(),sell:1}].concat(c.shoplog||[]).slice(0,15);toast(it.name+" vendu pour "+shopFmt(p)+".");break}
+  case "shophide":{const t=shopT();t.hide=t.hide||{};if(t.hide[b.dataset.k])delete t.hide[b.dataset.k];else t.hide[b.dataset.k]=1;saveTable();render();return}
+  case "shopreset":{if(Date.now()-SHOP_ARM>4000){SHOP_ARM=Date.now();b.textContent="Confirmer ?";b.classList.add("danger");return}SHOP_ARM=0;const t=shopT();if(b.dataset.k==="ov")t.ov={};else t.hide={};saveTable();render();return}
+  case "wearA":{const it=c&&c.items[i];if(!it||!it.a)break;const old=c.armor;c.items.splice(i,1);if(old&&old.n&&old.preset!=="none")c.items.push({id:uid(),name:old.n,cat:"Armure",qty:1,a:{...old}});c.armor={...it.a};c.armorUsed=0;toast(it.a.n+" portée.");break}
   case "nophoto":c.photo="";break;
   case "randname":c.name=pick(NAMES);break;
   case "randstory":{if(hasStory(c)&&!b.dataset.armed){b.dataset.armed="1";b.textContent="Remplacer l’histoire actuelle ?";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Histoire aléatoire"}},3000);return}
