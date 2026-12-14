@@ -37,6 +37,39 @@
 @media(max-width:560px){.shophead-top{align-items:flex-start;margin-bottom:10px}.shophead h2{font-size:1.25rem}.shopemb{width:54px;height:54px}.pgrid{width:100%}.pgrid span{flex:1}.shopgrid{grid-template-columns:1fr}}
 .schips.mode button{flex:1;min-height:46px;font-size:.92rem}
 .srow.sell .price{margin-left:auto}
+.shophead{padding:14px}
+.shophead-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.shophead h2{font-size:1.4rem;margin:0}
+.shoptalk{margin:2px 0 0;font-style:italic}
+.shopemb{width:52px;height:52px}
+.purse-tot{display:flex;gap:8px;align-items:center;flex:none;text-align:right;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel2)}
+.purse-tot .coin{width:24px;height:24px}
+.purse-tot div{display:flex;flex-direction:column;line-height:1.2}
+.purse-tot b{font:700 1.05rem var(--f-display);color:var(--gold2);white-space:nowrap}
+.shophead .pgrid span{min-width:0;flex:1;padding:6px 8px}
+.shophead .pgrid b{font-size:1rem}
+.shopleg{margin:6px 0 0}
+.schips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.schips::-webkit-scrollbar{display:none}
+.schips button{flex:none;white-space:nowrap}
+.schips.mode{padding:3px;border:1px solid var(--line2);border-radius:999px;background:var(--panel2);gap:3px}
+.schips.mode button{border:0;min-height:42px}
+.ssearch{width:100%;box-sizing:border-box;margin:4px 0 0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:500 .9rem var(--f-body)}
+.shopgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.scard{padding:0;gap:0;overflow:hidden}
+.spic{position:relative;aspect-ratio:4/3;background:var(--panel);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.spic .ithumb{width:100%!important;height:100%!important;border:0!important;border-radius:0!important;background:transparent!important}
+.spic .ithumb svg{width:44px;height:44px}
+.stier,.smj{position:absolute;top:6px;padding:2px 8px;border-radius:999px;font:700 .62rem var(--f-label);letter-spacing:.08em;text-transform:uppercase;background:rgba(10,10,16,.78);color:var(--gold2);border:1px solid var(--gold)}
+.stier{left:6px}.smj{right:6px}
+.sbody{padding:10px 10px 6px;min-width:0}
+.sbody .scard-n{display:block;font-size:.92rem;line-height:1.25}
+.sst{margin-top:3px;line-height:1.35}
+.sfeat{margin:6px 0 0;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sbuy{margin-top:auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line)}
+.sbuy .btn{width:100%;min-height:42px}
+@media(min-width:760px){.shopgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+@media(max-width:560px){.purse-tot{padding:6px 10px}.shopemb{width:40px;height:40px}.shophead h2{font-size:1.2rem}.pgrid{width:auto}}
 </style>
 <style id="trait-css">.trait .ttot{font:700 1.9rem var(--f-display);color:var(--fg);line-height:1.1}.trait .tcalc{font-size:.68rem;color:var(--muted)}.trait.mk{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.trait.mk .ttot{color:var(--gold2)}.trait .tbase{font-size:.66rem;gap:6px}.trait .tbase input[type=number]{font:600 .85rem var(--f-body);width:46px;border:1px solid var(--line2);border-radius:8px;padding:3px 2px;background:var(--panel);color:var(--fg);min-height:30px}</style></head><body>
 <title>Table Daggerheart</title>
@@ -818,9 +851,11 @@ function shopStats(e){const d=e.d;
  if(e.kind==="w")return `${esc(d.t)} &middot; ${esc(d.r)} &middot; ${esc(d.d)} ${d.dt==="mag"?"magiques":"physiques"} &middot; ${d.h===2?"deux mains":"une main"}${d.slot==="S"?" &middot; secondaire":""}`;
  if(e.kind==="a")return `Seuils ${d.major} / ${d.severe} &middot; Armure ${d.score}${d.ev?` &middot; Esquive ${d.ev>0?"+":""}${d.ev}`:""}`;
  return esc(d.note||"")}
+function shopFmtS(p){p=Math.round(p);const c=Math.floor(p/100),b=Math.floor(p%100/10),h=p%10,a=[];if(c)a.push(c+" C");if(b)a.push(b+" B");if(h||!a.length)a.push(h+" P");return a.join(" ")}
 function shopCard(e,tot){const p=shopPrice(e),can=tot>=p,d=e.d,feat=e.kind==="w"?d.f:e.kind==="a"?d.feat:"",mj=!!((L.table.shop||{}).ov||{})[e.k];
- return `<div class="scard"><div class="scard-top">${itemThumb(e.n,SHOP_CAT_IC[e.kind],54)}<div style="min-width:0;flex:1"><b class="scard-n">${esc(e.n)}</b> ${e.tier?`<span class="chip">Rang ${e.tier}</span>`:""}<div class="small muted">${shopStats(e)}</div></div></div>${feat?`<p class="small scard-f">${esc(feat)}</p>`:""}
- <div class="scard-bot"><span class="price">${SHOP_COIN}<span>${shopFmt(p)}${mj?` <i class="chip">prix du MJ</i>`:""}</span></span><button class="btn sm ${can?"pri":""}" data-act="shopbuy" data-k="${esc(e.k)}" ${can?"":"disabled"}>${can?"Acheter":"Trop cher"}</button></div></div>`}
+ return `<div class="scard"><div class="spic">${itemThumb(e.n,SHOP_CAT_IC[e.kind],120)}${e.tier?`<span class="stier">Rang ${e.tier}</span>`:""}${mj?`<span class="smj">Prix du MJ</span>`:""}</div>
+ <div class="sbody"><b class="scard-n">${esc(e.n)}</b><div class="sst small muted">${shopStats(e)}</div>${feat?`<p class="sfeat small" title="${esc(feat)}">${esc(feat)}</p>`:""}</div>
+ <div class="sbuy"><span class="price" title="${esc(shopFmt(p))}">${SHOP_COIN}<span>${shopFmtS(p)}</span></span><button class="btn sm ${can?"pri":""}" data-act="shopbuy" data-k="${esc(e.k)}" ${can?"":"disabled"}>${can?"Acheter":"Trop cher"}</button></div></div>`}
 function shopRowG(e){const t=L.table.shop||{},ov=(t.ov||{})[e.k],hid=(t.hide||{})[e.k],lock=shopLocked(e),base=shopBase(e);
  return `<div class="srow ${ov?"ov":""} ${hid||lock?"off":""}">${itemThumb(e.n,SHOP_CAT_IC[e.kind],42)}<span class="small" style="flex:1;min-width:150px"><b>${esc(e.n)}</b> ${e.tier?`<span class="chip">Rang ${e.tier}</span>`:""}${hid?` <span class="chip neg">retiré</span>`:""}${lock?` <span class="chip neg">rang bloqué</span>`:""}<br><span class="muted">Standard${(+t.mult||1)!==1?" × "+(+t.mult):""} : ${shopFmt(base)}</span> &middot; prix : <b class="sfmt">${shopFmt(ov>0?ov:base)}</b></span>
  <label class="f sprice">Prix (poignées)<input type="number" min="0" inputmode="numeric" data-shopov="${esc(e.k)}" value="${ov>0?ov:""}" placeholder="${base}"></label>
@@ -832,7 +867,7 @@ function shopSearch(side,v){const F=side==="g"?GSHOP_F:SHOP_F;F.q=v;F.n=side==="
 function shopChips(side){const F=side==="g"?GSHOP_F:SHOP_F,tmax=+((L.table.shop||{}).tmax)||4;
  const cat=SHOP_CATS.map(([k,n])=>`<button class="${F.cat===k?"on":""}" data-act="shopf" data-s="${side}" data-f="cat" data-v="${k}">${n}</button>`).join("");
  const tiers=(F.cat==="w"||F.cat==="a")?`<div class="schips"><span class="small muted">Rang</span>${[0,1,2,3,4].filter(t=>side==="g"||t===0||t<=tmax).map(t=>`<button class="${F.tier===t?"on":""}" data-act="shopf" data-s="${side}" data-f="tier" data-v="${t}">${t||"Tous"}</button>`).join("")}</div>`:"";
- return `<div class="schips">${cat}</div>${tiers}<label class="f" style="margin-top:8px">Recherche<input value="${esc(F.q)}" placeholder="Ex. : épée, bouclier, potion" oninput="shopSearch('${side}',this.value)"></label>`}
+ return `<div class="schips">${cat}</div>${tiers}<input class="ssearch" type="search" value="${esc(F.q)}" placeholder="Rechercher un article" aria-label="Rechercher un article" oninput="shopSearch('${side}',this.value)">`}
 const shopSellPct=()=>{const s=(L.table.shop||{}).sell;return s==null||s===""?50:+s};
 function shopGain(g,p){g.h=(+g.h||0)+p;g.b=(+g.b||0)+Math.floor(g.h/10);g.h%=10;g.c=(+g.c||0)+Math.floor(g.b/10);g.b%=10}
 function shopMatch(it){const cat=shopCat();
@@ -845,13 +880,13 @@ function shopSellHtml(c){const rows=shopSellRows(c);
  return rows.length?rows.map(([it,i,e])=>`<div class="srow sell">${itemThumb(it.name,SHOP_CAT_IC[e.kind],44)}<span class="small" style="flex:1;min-width:150px"><b>${esc(it.name)}</b>${(+it.qty||1)>1?` <span class="chip">× ${it.qty}</span>`:""}${it.equip?` <span class="chip">porté</span>`:""}<br><span class="muted">${shopStats(e)}</span></span>
  <span class="price">${SHOP_COIN}<span>${shopFmt(shopSell(e))}</span></span><button class="btn sm" data-act="shopsell" data-i="${i}">Vendre${(+it.qty||1)>1?" 1":""}</button></div>`).join(""):`<p class="small muted">Rien à vendre pour l’instant. Le marchand rachète les armes et armures rangées en inventaire, les potions et les objets du jeu, à ${shopSellPct()} % de leur prix. L’arme ou l’armure que vous portez doit d’abord être rangée.</p>`}
 function sShop(c,d){const t=L.table.shop||{},g=c.gold||{h:0,b:0,c:0},tot=shopTot(g),open=t.open!==false,log=c.shoplog||[];
- return `<section class="box shophead"><div class="shophead-top"><span class="shopemb">${emblem("swords","#c9ccd8","#e8c36a",true)}</span><div style="min-width:0;flex:1"><h2 style="margin:0 0 4px">${esc(t.name||"Le marchand d’armes")}</h2><p class="small muted" style="margin:0;font-style:italic">${esc(t.talk||"Armes, armures, potions et curiosités. Les prix sont fermes, le MJ a toujours le dernier mot.")}</p></div></div>
- <div class="purse"><div class="pcoin">${SHOP_COIN.replace('width="16" height="16"','width="30" height="30"')}<div><span class="small muted">Votre bourse</span><b>${shopFmt(tot)}</b></div></div><div class="pgrid"><span><b>${+g.h||0}</b>poignées</span><span><b>${+g.b||0}</b>bourses</span><span><b>${+g.c||0}</b>coffres</span></div></div><p class="small muted" style="margin:8px 0 0">10 poignées = 1 bourse, 10 bourses = 1 coffre.</p></section>
+ return `<section class="box shophead"><div class="shophead-top"><span class="shopemb">${emblem("swords","#c9ccd8","#e8c36a",true)}</span><div style="min-width:0;flex:1"><h2>${esc(t.name||"Marchand")}</h2><p class="small muted shoptalk">${esc(t.talk||"Armes, armures, potions et curiosités.")}</p></div><div class="purse-tot">${SHOP_COIN}<div><span class="small muted">Votre bourse</span><b>${shopFmtS(tot)}</b></div></div></div>
+ <div class="pgrid"><span><b>${+g.h||0}</b>poignées</span><span><b>${+g.b||0}</b>bourses</span><span><b>${+g.c||0}</b>coffres</span></div><p class="small muted shopleg">P = poignée, B = bourse (10 P), C = coffre (10 B).</p></section>
  ${open?`<section class="box">${shopSellPct()>0?`<div class="schips mode"><button class="${SHOP_MODE==="buy"||shopSellPct()===0?"on":""}" data-act="shopmode" data-v="buy">Acheter</button><button class="${SHOP_MODE==="sell"?"on":""}" data-act="shopmode" data-v="sell">Vendre (${shopSellRows(c).length})</button></div>`:""}${SHOP_MODE==="sell"&&shopSellPct()>0?`<p class="small muted" style="margin:6px 0 0">Rachat à ${shopSellPct()} % du prix en vigueur. Deux clics pour confirmer.</p>${shopSellHtml(c)}`:`${shopChips("p")}<div id="shopres-p" style="margin-top:10px">${shopRes("p")}</div>`}</section>`:`<section class="box"><p>Le marchand a fermé boutique pour l’instant. Revenez quand le MJ la rouvrira.</p></section>`}
  ${log.length?`<section class="box"><details class="fold"><summary>Historique (${log.length})</summary>${log.map(x=>`<div class="small" style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0"><span>${x.sell?"Vendu : ":"Acheté : "}${esc(x.n)}</span><span class="muted">${x.sell?"+ ":"− "}${shopFmt(x.p)}</span></div>`).join("")}</details></section>`:""}`}
 function gShop(){const t=L.table.shop||{},nOv=Object.keys(t.ov||{}).length,nH=Object.keys(t.hide||{}).length;
  return `<section class="box"><h2>Marchand</h2><p class="small muted">Les prix standard sont une échelle indicative (en poignées), pas une table officielle. Ajustez tout : multiplicateur global, rang maximum, prix par article, articles retirés.</p>
- <div class="row r3"><label class="f">Nom du marchand<input data-tp="shop.name" value="${esc(t.name||"")}" placeholder="Le marchand d’armes"></label>
+ <div class="row r3"><label class="f">Nom du marchand<input data-tp="shop.name" value="${esc(t.name||"")}" placeholder="Marchand"></label>
  <label class="f">Multiplicateur de prix<select data-tp="shop.mult" data-num data-r="all">${[.5,.75,1,1.25,1.5,2,3].map(m=>`<option value="${m}" ${(+t.mult||1)===m?"selected":""}>× ${m}</option>`).join("")}</select></label>
  <label class="f">Rachat (revente aux joueurs)<select data-tp="shop.sell" data-num data-r="all">${[0,25,40,50,60,75,100].map(v=>`<option value="${v}" ${shopSellPct()===v?"selected":""}>${v?v+" % du prix":"Pas de rachat"}</option>`).join("")}</select></label>
  <label class="f">Rang maximum en vente<select data-tp="shop.tmax" data-num data-r="all">${[1,2,3,4].map(r=>`<option value="${r}" ${(+t.tmax||4)===r?"selected":""}>Rang ${r}</option>`).join("")}</select></label></div>
@@ -903,7 +938,7 @@ function itemRow(it,i,c){const isW=it.cat==="Arme"&&it.w,isA=it.cat==="Armure"&&
  </div>`}
 function sInv(c,d){const g=c.gold,items=c.items||[];const invW=items.filter(x=>x.cat==="Arme").length;
  const groups=ITEM_CATS.map(cat=>[cat,items.map((it,i)=>[it,i]).filter(([it])=>it.cat===cat)]).filter(([,l])=>l.length);
- return `<section class="box"><h2>Inventaire</h2><div class="shopnudge"><span>Besoin d’équipement ? Armes, armures, potions et objets du jeu.</span><button class="btn sm pri" data-tab="marchand">Aller chez le marchand</button></div><p class="small muted">Les objets portés appliquent leurs bonus et malus partout (jets, défense, dégâts). Les consommables s’utilisent d’un clic.${invW>2?` <span class="warn">Règle : 2 armes au plus en plus de celles en main (vous en avez ${invW}).</span>`:""}</p>
+ return `<section class="box"><h2>Inventaire</h2><div class="shopnudge"><span>Besoin d’équipement ? Armes, armures, potions et objets du jeu.</span><button class="btn sm pri" data-tab="marchand">Aller au Marchand</button></div><p class="small muted">Les objets portés appliquent leurs bonus et malus partout (jets, défense, dégâts). Les consommables s’utilisent d’un clic.${invW>2?` <span class="warn">Règle : 2 armes au plus en plus de celles en main (vous en avez ${invW}).</span>`:""}</p>
  ${groups.map(([cat,l])=>`<h3>${cat}${cat==="Relique"?" (une seule active)":""}</h3>${l.map(([it,i])=>itemRow(it,i,c)).join("")}`).join("")||`<p class="small muted">Inventaire vide.</p>`}</section>
  <section class="box"><h2>Ajouter un objet</h2><h3>Modèles</h3><div class="flexgap">${ITEM_PRESETS.map((p,i)=>`<button class="btn sm" data-act="itempreset" data-i="${i}">${esc(p.name)}</button>`).join("")}</div>${lootPicker()}
  <h3>Objet personnalisé</h3><div class="row r3"><label class="f">Nom<input id="it-n" placeholder="Ex. : Cape d’ombre"></label><label class="f">Catégorie<select id="it-c">${ITEM_CATS.filter(x=>x!=="Arme"&&x!=="Armure").map(x=>`<option>${x}</option>`).join("")}</select></label><label class="f">Quantité<input id="it-q" type="number" value="1" min="1"></label>
