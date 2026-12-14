@@ -107,6 +107,27 @@
 .pnjfab{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:900;min-width:56px;min-height:56px;padding:0 18px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ongold,#1b1305);font:800 .85rem var(--f-label);letter-spacing:.1em;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}
 @media(max-width:560px){.pnjm{padding:0;align-items:flex-end}.pnjm-panel,.pnjm-panel.big{width:100%;max-height:96vh;border-radius:18px 18px 0 0}.pnjgrid2{grid-template-columns:1fr}.pnjgrid{grid-template-columns:1fr}.pnjm-top .btn{padding:0 10px}}
 </style>
+<style id="cmb-css">
+.cmbgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px;padding-top:6px}
+@media(min-width:640px){.cmbgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.cmbc{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 8px 8px;border:1px solid var(--line2);border-radius:14px;background:var(--panel2)}
+.cmbc.dead{opacity:.5}
+.cmbn{position:absolute;top:-10px;left:-6px;min-width:34px;height:34px;padding:0 6px;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ongold,#1b1305);font:800 1.05rem var(--f-display);border:2px solid var(--panel);box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.cmbname{padding:0 34px 0 26px;min-height:2.2em;overflow:hidden;cursor:pointer;line-height:1.2;display:flex;flex-direction:column;justify-content:center}
+.cmbname b{font:700 .92rem var(--f-display)}
+.cmbrow{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.cmbrow .btn{min-width:44px;min-height:44px;padding:0;font-size:1.25rem;line-height:1}
+.cmbv{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.cmbv b{font:700 1.5rem var(--f-display);color:var(--gold2)}.cmbv b i{font:600 .8rem var(--f-body);color:var(--muted);font-style:normal}
+.cmbrow.st .cmbv b{color:#5ec4c4;font-size:1.2rem}
+.cmbbar{height:8px;border-radius:99px;background:var(--panel);overflow:hidden}.cmbbar i{display:block;height:100%;border-radius:99px;transition:width .15s}
+.cmbstat{text-align:center;font-size:.7rem}
+.cmbx{position:absolute;top:2px;right:2px;min-width:30px;min-height:30px;padding:0 6px;border:0;background:transparent;color:var(--muted);font:600 .75rem var(--f-body);cursor:pointer;border-radius:8px}
+.cmbx.armed{color:#e0654f;border:1px solid #e0654f}
+.cmbname b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmbbarh{flex-wrap:nowrap;gap:8px}
+@media(max-width:639px){.cmbc{padding:10px 6px 6px;gap:5px}.cmbrow .btn{min-width:40px;min-height:40px}.cmbstat,.cmbtp{display:none}.cmbname{padding:0 22px 0 24px}.cmbname b{font-size:.8rem}.cmbname{min-height:1.4em}.cmbv b{font-size:1.3rem}.cmbrow.st .cmbv b{font-size:1.1rem}}
+</style>
 </head><body>
 <title>Table Daggerheart</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1564,7 +1585,7 @@ function pnjCtl(){const sw=`<div class="schips mode" style="margin:8px 0 0"><but
  if(PNJ_SRC==="mon")return sw+`<div class="schips">${[0,1,2,3,4].map(r=>`<button class="${MON_R===r?"on":""}" data-pr="${r}" onclick="monFilt('r',${r})">${r?"Rang "+r:"Tous"}</button>`).join("")}</div><input class="ssearch" type="search" value="${esc(MON_Q)}" placeholder="Rechercher un monstre (gobelin, dragon...)" aria-label="Rechercher un monstre" oninput="monFilt('q',this.value)">`;
  return sw+`<div class="schips">${[["","Tous"],["fav","Favoris"],["allie","Alliés"],["neutre","Neutres"],["hostile","Hostiles"]].map(([k,n])=>`<button class="${PNJ_F.att===k?"on":""}" data-pf="${k}" onclick="pnjFilt('att','${k}')">${n}</button>`).join("")}</div><input class="ssearch" type="search" value="${esc(PNJ_F.q)}" placeholder="Rechercher un PNJ" aria-label="Rechercher un PNJ" oninput="pnjFilt('q',this.value)">`}
 function pnjChips(){return `<div class="pnjctl">${pnjCtl()}</div>`}
-function gPnj(){return `<div style="max-width:980px"><section class="box"><div class="pnjbar"><h2 style="margin:0">PNJ et monstres</h2><button class="btn pri pnjnew" style="${PNJ_SRC==='pnj'?'':'display:none'}" onclick="pnjNew()">Nouveau PNJ</button></div><p class="small muted" style="margin:6px 0 0">PNJ visibles par vous seul, monstres du jeu avec leur fiche complète. Un clic ouvre en grand, Échap ou un clic à côté ferme. Le bouton PNJ en bas à droite ouvre cette liste depuis n’importe quel onglet du MJ.</p>${pnjChips()}<div id="pnjgrid" class="pnjgrid" style="margin-top:10px">${pnjGridHtml()}</div></section></div>`}
+function gPnj(){return `<section class="box"><div class="pnjbar"><h2 style="margin:0">PNJ et monstres</h2><button class="btn pri pnjnew" style="${PNJ_SRC==='pnj'?'':'display:none'}" onclick="pnjNew()">Nouveau PNJ</button></div><p class="small muted" style="margin:6px 0 0">PNJ visibles par vous seul, monstres du jeu avec leur fiche complète. Un clic ouvre en grand, Échap ou un clic à côté ferme. Le bouton PNJ en bas à droite ouvre cette liste depuis n’importe quel onglet du MJ. Pour suivre un combat, voir l’onglet Combat.</p>${pnjChips()}<div id="pnjgrid" class="pnjgrid" style="margin-top:10px">${pnjGridHtml()}</div></section>`}
 function pnjFab(){return `<button class="pnjfab" onclick="pnjQuick()" aria-label="Ouvrir les PNJ">PNJ</button>`}
 function pnjNew(){const p={id:uid(),name:"Nouveau PNJ",att:"neutre",role:"",place:"",look:"",voice:"",want:"",secret:"",notes:"",hp:0,hpmax:0,stress:0,diff:"",fav:false};L_PNJ.list.push(p);pnjSave();pnjGridRefresh();pnjOpen(p.id,true)}
 function pnjBigOn(){try{return localStorage.getItem("dh-pnjbig")==="1"}catch(e){return false}}
@@ -1602,10 +1623,30 @@ function pnjStat(k,d){const p=pnjGet(PNJ_CUR);if(!p)return;p[k]=Math.max(0,(+p[k
 function pnjStep(d){const l=pnjSorted();if(!l.length)return;let i=l.findIndex(p=>p.id===PNJ_CUR);i=(i+d+l.length)%l.length;PNJ_CUR=l[i].id;pnjDraw()}
 function pnjDel(b){if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer ?";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Supprimer"}},3500);return}L_PNJ.list=L_PNJ.list.filter(p=>p.id!==PNJ_CUR);pnjSave();PNJ_VIEW="list";PNJ_SRC="pnj";pnjDraw();pnjGridRefresh()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("pnjm")){e.preventDefault();pnjClose()}});
+/* =================== COMBAT (MJ) : adversaires en jeu, tout sur un écran =================== */
+const cmbGet=id=>(L.table.adv||[]).find(a=>a.id===id);
+const cmbSign=n=>(+n>=0?"+":"")+(+n||0);
+function cmbCard(a,n){const hpm=Math.max(1,+a.hpm||1),hp=Math.min(hpm,Math.max(0,+a.hp||0)),rem=hpm-hp,stm=Math.max(0,+a.stm||0),st=Math.min(stm,Math.max(0,+a.st||0)),dead=rem<=0,nm=String(a.name||"Adversaire").replace(/\s+\d+$/,""),pc=Math.round(100*rem/hpm),r=advRow(a),tp=(ADVTYPES[a.type]||[a.type])[0];
+ return `<div class="cmbc${dead?" dead":""}" data-id="${a.id}"><span class="cmbn">${n}</span>
+ <div class="cmbname" role="button" tabindex="0" onclick="cmbOpen('${a.id}')" onkeydown="if(event.key==='Enter'){cmbOpen('${a.id}')}"><b>${esc(nm)}</b><span class="small muted cmbtp">${esc(tp)}${r?" · Rang "+r[2]:""}</span></div>
+ <div class="cmbrow"><button class="btn" onclick="cmbHp('${a.id}',1)" aria-label="Infliger 1 dégât à ${esc(nm)} ${n}">−</button><div class="cmbv"><span class="small muted">${dead?"Vaincu":"PV"}</span><b>${rem}<i>/${hpm}</i></b></div><button class="btn" onclick="cmbHp('${a.id}',-1)" aria-label="Soigner 1 PV de ${esc(nm)} ${n}">+</button></div>
+ <div class="cmbbar"><i style="width:${pc}%;background:${pc>50?"var(--ok,#5fbf8a)":pc>25?"var(--gold2)":"var(--hp,#e0654f)"}"></i></div>
+ ${stm>0?`<div class="cmbrow st"><button class="btn" onclick="cmbSt('${a.id}',-1)" aria-label="Retirer 1 Stress">−</button><div class="cmbv"><span class="small muted">Stress</span><b>${st}<i>/${stm}</i></b></div><button class="btn" onclick="cmbSt('${a.id}',1)" aria-label="Marquer 1 Stress">+</button></div>`:`<div class="small muted" style="text-align:center">Pas de Stress</div>`}
+ <div class="cmbstat small muted">Diff. ${a.diff||"?"} · ${a.maj?"Seuils "+a.maj+"/"+(a.sev||"—"):"Sans seuils"} · ATK ${cmbSign(a.atk)}</div>
+ <button class="cmbx" onclick="cmbDel('${a.id}',this)" aria-label="Retirer ${esc(nm)} ${n}">✕</button></div>`}
+function cmbGridHtml(){const l=L.table.adv||[];return l.length?l.map((a,i)=>cmbCard(a,i+1)).join(""):`<p class="small muted" style="grid-column:1/-1">Aucun adversaire en jeu. Touchez Ajouter pour choisir des monstres du bestiaire, ils apparaissent ici avec leur numéro.</p>`}
+function cmbSummary(){const l=L.table.adv||[],d=l.filter(a=>(+a.hp||0)>=Math.max(1,+a.hpm||1)).length;return l.length?`${l.length} adversaire${l.length>1?"s":""}${d?", "+d+" vaincu"+(d>1?"s":""):""}. Touchez un nom pour ouvrir sa fiche.`:""}
+function cmbRefresh(){const g=document.getElementById("cmbgrid");if(g)g.innerHTML=cmbGridHtml();const s=document.getElementById("cmbsum");if(s)s.textContent=cmbSummary()}
+function gCombat(){return `<div style="max-width:1100px"><section class="box"><div class="pnjbar cmbbarh"><h2 style="margin:0">Combat</h2><div class="flexgap" style="flex-wrap:nowrap"><button class="btn sm pri" onclick="PNJ_SRC='mon';pnjQuick()">Ajouter</button><button class="btn sm" onclick="cmbClean(this)">Retirer les vaincus</button></div></div><p id="cmbsum" class="small muted" style="margin:6px 0 10px">${cmbSummary()}</p><div id="cmbgrid" class="cmbgrid">${cmbGridHtml()}</div></section></div>`}
+function cmbHp(id,d){const a=cmbGet(id);if(!a)return;const m=Math.max(1,+a.hpm||1);a.hp=Math.max(0,Math.min(m,(+a.hp||0)+d));saveTable();cmbRefresh()}
+function cmbSt(id,d){const a=cmbGet(id);if(!a)return;const m=Math.max(0,+a.stm||0);a.st=Math.max(0,Math.min(m,(+a.st||0)+d));saveTable();cmbRefresh()}
+function cmbOpen(id){const a=cmbGet(id);if(!a)return;const r=advRow(a);if(r)monOpen(r[0]);else toast("Adversaire libre : pas de fiche.")}
+function cmbDel(id,b){if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Retirer ?";b.classList.add("armed");setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="✕";b.classList.remove("armed")}},3000);return}L.table.adv=(L.table.adv||[]).filter(a=>a.id!==id);saveTable();cmbRefresh()}
+function cmbClean(b){const l=L.table.adv||[],n=l.filter(a=>(+a.hp||0)>=Math.max(1,+a.hpm||1)).length;if(!n){toast("Aucun adversaire vaincu.");return}L.table.adv=l.filter(a=>(+a.hp||0)<Math.max(1,+a.hpm||1));saveTable();cmbRefresh();toast(n+" retiré"+(n>1?"s":"")+".")}
 
-const GTABS=[["table","Table"],["pnj","PNJ"],["rencontre","Rencontre"],["butin","Butin"],["marchand","Marchand"],["scenario","Scénario"],["regles","Règles"],["notes","Notes privées"]];
+const GTABS=[["table","Table"],["rencontre","Rencontre"],["combat","Combat"],["butin","Butin"],["marchand","Marchand"],["scenario","Scénario"],["regles","Règles"],["notes","Notes privées"]];
 function renderGM(){if(!L.me.canEdit)return `<div class="note fear">L’espace MJ est réservé au propriétaire et aux éditeurs de cette page.</div>`;
- const tab={table:gTable,rencontre:gEnc,butin:()=>`<div style="max-width:820px">${gLoot()}</div>`,marchand:()=>`<div style="max-width:980px">${gShop()}</div>`,pnj:gPnj,scenario:gScenario,regles:gRules,notes:gNotes,admin:gAdmin}[L.gtab]||gTable;
+ const tab={table:gTable,rencontre:gEnc,butin:()=>`<div style="max-width:820px">${gLoot()}</div>`,marchand:()=>`<div style="max-width:980px">${gShop()}</div>`,combat:gCombat,scenario:gScenario,regles:gRules,notes:gNotes,admin:gAdmin}[L.gtab]||gTable;
  return `<nav class="tabs">${(SRV.on?GTABS.concat([["admin","Admin"]]):GTABS).map(([k,n])=>`<button class="${L.gtab===k?"on":""}" data-gtab="${k}">${n}</button>`).join("")}</nav>${tab()}${pnjFab()}`}
 function pendingFear(){const t=L.table,cnt=t.counted||{};let n=0;L.chars.forEach(c=>(c.rolls||[]).forEach(r=>{if(r.fear&&r.ts&&r.ts>(cnt[c.id]||0))n++}));return n}
 function gTable(){const t=L.table;const pf=L.mode==="db"?pendingFear():0;
@@ -1752,7 +1793,7 @@ async function advImgGen(key){if(genBusy){toast("Une image est déjà en cours d
 function bestFilter(){const el=document.getElementById("bres");if(el)el.innerHTML=bestHtml()}
 const ENC_ADJ=[["adj_easy",-1,"Combat plus facile ou plus court"],["adj_solos",-2,"Deux adversaires Solo ou plus"],["adj_dmg",-2,"Dégâts des adversaires augmentés (+1d4 ou +2)"],["adj_lower",1,"Adversaires d’un rang inférieur"],["adj_nobig",1,"Aucun Cogneur, Horde, Meneur ni Solo"],["adj_hard",2,"Combat plus dur ou plus long"]];
 function gEnc(){const t=L.table,base=3*(+t.pcs||4)+2+ENC_ADJ.reduce((n,[k,v])=>n+(t[k]?v:0),0);const spent=(t.adv||[]).reduce((s,a)=>s+(ADVTYPES[a.type]?.[1]||0),0);
- return `<div class="grid"><div class="col"><section class="box"><h2>Budget de rencontre</h2><p class="small muted">Points de bataille = 3 x nombre de PJ + 2, puis ajustements cumulables.</p>
+ return `<div class="grid"><div class="col">${gPnj()}<section class="box"><h2>Budget de rencontre</h2><p class="small muted">Points de bataille = 3 x nombre de PJ + 2, puis ajustements cumulables.</p>
  <div class="row r3"><label class="f">Nombre de PJ<input type="number" data-tp="pcs" data-num value="${t.pcs||4}" data-r="all"></label><div class="f" style="grid-column:1/-1"><span>Ajustements (cumulables)</span><div class="flexgap" style="margin-top:6px">${ENC_ADJ.map(([k,v,n])=>`<label class="small flexgap" style="min-height:32px"><input type="checkbox" data-tp="${k}" ${t[k]?"checked":""} style="width:auto"> ${v>0?"+"+v:"−"+(-v)} ${n}</label>`).join("")}</div></div></div>
  <p class="result" style="margin:12px 0;color:${spent>base?"var(--hp)":"var(--ok)"}">${spent} / ${base} points dépensés</p>
  <table class="t"><thead><tr><th>Type</th><th>Coût</th></tr></thead><tbody>${Object.values(ADVTYPES).map(v=>`<tr><td>${v[0]}</td><td>${v[1]}</td></tr>`).join("")}</tbody></table></section>
