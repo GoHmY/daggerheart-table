@@ -1241,6 +1241,20 @@ async function buildSheetPdf(c){
  const bg=c.bg||{};section("Histoire",ACC);
  const qa=(q,a)=>{const lines=a?P.wrap(a,CW,8):[];ensure(16+Math.max(2,lines.length)*10);P.text(M,y+8,q,{size:8,font:"B",color:ACC,max:CW});y+=12;if(a)lines.forEach(l=>{P.text(M,y+8,l,{size:8});y+=10});else{P.line(M,y+10,M+CW,y+10,LINE,.5);P.line(M,y+22,M+CW,y+22,LINE,.5);y+=24}y+=6};
  qa("Apparence",bg.look);(cl.q||[]).forEach((q,i)=>qa(q,(bg.answers||{})[i]));qa("Connexions",bg.links);if(bg.notes)qa("Notes de campagne",bg.notes);
+ /* Planche A4 : cartes de domaine au format réel (63 x 88 mm), 9 par page */
+ {const all=[...cardsBy("loadout").map(x=>[x,"En main"]),...cardsBy("vault").map(x=>[x,"Caveau"])];
+  if(all.length){const CWd=178.6,CHt=249.4,gx0=(P.W-3*CWd)/2,gy0=(P.H-3*CHt)/2;
+   for(let i=0;i<all.length;i++){if(i%9===0){P.add();P.text(P.W/2,gy0-14,(c.name||"Personnage")+"  ·  Cartes de domaine  ·  à découper (63 x 88 mm)",{size:7,color:MUT,align:"center"});
+     for(let k=0;k<=3;k++){const lx=gx0+k*CWd,ly2=gy0+k*CHt;P.line(lx,gy0-8,lx,gy0-2,MUT,.5);P.line(lx,gy0+3*CHt+2,lx,gy0+3*CHt+8,MUT,.5);P.line(gx0-8,ly2,gx0-2,ly2,MUT,.5);P.line(gx0+3*CWd+2,ly2,gx0+3*CWd+8,ly2,MUT,.5)}}
+    const [cd,loc]=all[i],j=i%9,x=gx0+(j%3)*CWd,y0=gy0+Math.floor(j/3)*CHt,dc=DOMCOL[cd.domain]||ACC,pad=5,w=CWd-2*pad,h=CHt-2*pad,bx=x+pad,by=y0+pad;
+    P.rect(bx,by,w,h,{fill:"#ffffff",stroke:dc,lw:1.4,r:9});P.rect(bx,by,w,34,{fill:dc,r:9});P.rect(bx,by+20,w,14,{fill:dc});
+    P.circle(bx+20,by+17,12,{fill:"#ffffff"});P.text(bx+20,by+21.5,cd.level||1,{size:12,font:"B",align:"center",color:dc});
+    P.text(bx+w-10,by+21,(cd.domain||"").toUpperCase(),{size:8,font:"B",color:"#ffffff",cs:1.2,align:"right",max:w-50});
+    const nl=P.wrap(cd.name||"",w-20,12.5,"B");nl.slice(0,2).forEach((l,k)=>P.text(bx+w/2,by+54+k*14,l,{size:12.5,font:"B",align:"center",color:INK,max:w-16}));
+    const ty=by+54+Math.min(2,nl.length)*14+4;P.text(bx+w/2,ty,[cd.type,"Rappel "+(cd.recall??0)].filter(x=>x!==""&&x!=null).join("   ·   "),{size:7.2,font:"B",color:dc,align:"center",cs:.6,upper:true,max:w-12});
+    P.line(bx+14,ty+8,bx+w-14,ty+8,LINE,.8);
+    const tl=P.wrap(cd.text||"",w-22,7.6);const room=Math.floor((by+h-18-(ty+20))/9.2);tl.slice(0,room).forEach((l,k)=>P.text(bx+11,ty+22+k*9.2,l,{size:7.6,color:INK}));
+    P.text(bx+w/2,by+h-8,loc,{size:6,font:"B",color:MUT,align:"center",cs:1,upper:true})}}}
  /* Pieds de page */
  const dt=new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
  P.pages.forEach((ops,i)=>{P.ops=ops;P.line(M,P.H-M-8,M+CW,P.H-M-8,LINE,.5);P.text(M,P.H-M+2,(c.name||"Personnage")+"  ·  "+cl.n+" niveau "+c.level,{size:7,color:MUT,max:CW*.3});
