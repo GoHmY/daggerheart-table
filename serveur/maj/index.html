@@ -305,7 +305,7 @@ table.t tr.dis{opacity:.4}
 table.t tr.sel{background:var(--hope-soft)}
 .scroll{overflow-x:auto}
 /* MJ */
-.fearbig{display:flex;flex-wrap:wrap;gap:8px}
+.fearbig{display:flex;flex-wrap:wrap;gap:6px}
 .fearbig .slot{width:36px;height:36px;transform:rotate(45deg) scale(.8)}
 .cd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line2);border-radius:12px;padding:10px;margin-bottom:8px;background:var(--panel2)}
 .ref p,.ref li{font-size:.94rem;color:#d6cfe9}
@@ -431,8 +431,8 @@ button.slot[data-slot=hp],button.slot[data-advs$="|hp"]{--mk:var(--m-heart);--ic
 button.slot[data-slot=stress],button.slot[data-advs$="|st"]{--mk:var(--m-bolt);--ic:var(--stress)}
 button.slot[data-slot=hope]{--mk:var(--m-sun);--ic:var(--hope)}
 button.slot[data-slot=armorUsed]{--mk:var(--m-shield);--ic:var(--armor)}
-button.slot[data-fear]{--mk:var(--m-skull);--ic:var(--fear);width:38px;height:38px}
-.fearpips span{height:18px!important;border:0!important;border-radius:0!important;transform:none!important;-webkit-mask:var(--m-skull) center/contain no-repeat;mask:var(--m-skull) center/contain no-repeat;background:color-mix(in srgb,var(--fear) 24%,transparent)}
+button.slot[data-fear]{--mk:var(--m-skull);--ic:var(--fear);width:46px;height:46px}
+.fearpips span{height:28px!important;border:0!important;border-radius:0!important;transform:none!important;-webkit-mask:var(--m-skull) center/contain no-repeat;mask:var(--m-skull) center/contain no-repeat;background:color-mix(in srgb,var(--fear) 24%,transparent)}
 .fearpips span.on{background:var(--fear)}
 .ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:4px;background:var(--ic);-webkit-mask:var(--mk) center/contain no-repeat;mask:var(--mk) center/contain no-repeat}
 .ico.hp,.ch.hp::before,.track:has([data-slot=hp]) .lab::before{--mk:var(--m-heart);--ic:var(--hp)}
@@ -1091,11 +1091,11 @@ function validate(c){const e=[];
 const optsObj=(o,sel,lab=v=>v.n)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${k===sel?"selected":""}>${esc(lab(v))}</option>`).join("");
 const fld=(lab,p,v,type="text",ex="")=>`<label class="f">${lab}<input type="${type}" data-p="${p}" value="${esc(v)}" ${ex}></label>`;
 const area=(lab,p,v,rows=4,ex="")=>`<label class="f">${lab}<textarea data-p="${p}" rows="${rows}" ${ex}>${esc(v)}</textarea></label>`;
-function slots(path,n,val,col,cls=""){let h="";for(let i=0;i<n;i++)h+=`<button class="slot ${cls} ${i<val?"on":""}" style="--c:${col}" data-slot="${path}" data-i="${i}" aria-label="${({hp:"PV",stress:"Stress",hope:"Espoir",armorUsed:"Armure"})[path]||path} ${i+1}"></button>`;return h}
+function slots(path,n,val,col,cls=""){let h="";for(let i=0;i<n;i++)h+=`<button class="slot ${cls} ${i<(path==="hp"?n-val:val)?"on":""}" style="--c:${col}" data-slot="${path}" data-i="${i}"${path==="hp"?` data-inv="1" data-n="${n}"`:""} aria-label="${({hp:"PV",stress:"Stress",hope:"Espoir",armorUsed:"Armure"})[path]||path} ${i+1}"></button>`;return h}
 const sign=v=>v>0?"+"+v:v<0?"−"+Math.abs(v):"0";
 const T=()=>L.view==="wizard"?L.wiz.d:L.chars.find(c=>c.id===L.cur);
 function bars(c){const d=derive(c);if(!d)return"";const r=(lab,v,m,col)=>`<div class="barrow"><span>${lab}</span><div class="bar"><i style="--c:${col};width:${m?Math.round(100*v/m):0}%"></i></div><span>${v}/${m}</span></div>`;
- return r("PV",c.hp,d.hp,"var(--hp)")+r("Stress",c.stress,d.st,"var(--stress)")+r("Espoir",c.hope,6,"var(--hope)")}
+ return r("PV",d.hp-c.hp,d.hp,"var(--hp)")+r("Stress",c.stress,d.st,"var(--stress)")+r("Espoir",c.hope,6,"var(--hope)")}
 
 
 /* =================== FICHE PDF (générée dans le navigateur, sans dépendance) =================== */
@@ -1394,7 +1394,7 @@ try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyT
 (function(){const r=document.querySelector("header.top .roles");if(r&&!document.getElementById("thm")){const b=document.createElement("button");b.id="thm";b.type="button";b.onclick=cycleTheme;r.appendChild(b)}applyTheme()})();
 const BNAV_IC={fiche:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',cartes:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="7" height="12" rx="1.5"/><rect x="12" y="4" width="7" height="12" rx="1.5" transform="rotate(8 15 10)"/></svg>',jets:'<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 21 7v10l-9 5-9-5V7Z"/><path d="M12 2v20M3 7l9 5 9-5"/></svg>',inv:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v9H3Z"/><path d="M3 12h18M10.5 10.5h3v3h-3Z"/></svg>',plus:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'};
 function vitBar(c,d){const t=L.table||{},f=Math.max(0,Math.min(12,+t.fear||0));
- return `<div class="vit"><span class="av" style="background:${esc(c.color||"#5b3a9e")}" aria-hidden="true">${esc(String(c.name||"?").trim().slice(0,1).toUpperCase())}</span><span class="nm">${esc(c.name||"Sans nom")}</span><button class="ch hp" data-tab="fiche">PV ${c.hp||0}/${d.hp}</button><button class="ch st" data-tab="fiche">Stress ${c.stress||0}/${d.st}</button><button class="ch ho" data-tab="fiche">Espoir ${c.hope||0}</button><span class="ch fe" role="img" aria-label="Peur du MJ ${f} sur 12">Peur ${f}</span></div>`}
+ return `<div class="vit"><span class="av" style="background:${esc(c.color||"#5b3a9e")}" aria-hidden="true">${esc(String(c.name||"?").trim().slice(0,1).toUpperCase())}</span><span class="nm">${esc(c.name||"Sans nom")}</span><button class="ch hp" data-tab="fiche">PV ${d.hp-(c.hp||0)}/${d.hp}</button><button class="ch st" data-tab="fiche">Stress ${c.stress||0}/${d.st}</button><button class="ch ho" data-tab="fiche">Espoir ${c.hope||0}</button><span class="ch fe" role="img" aria-label="Peur du MJ ${f} sur 12">Peur ${f}</span></div>`}
 function bottomNav(){const more=["recap","equip","marchand","prog","histoire"].includes(L.tab);
  const it=(k,n,cls)=>`<button class="${cls||""} ${L.tab===k?"on":""}" data-tab="${k}">${k==="jets"?`<span class="fab">${BNAV_IC.jets}</span>`:BNAV_IC[k]}${n}</button>`;
  return `<nav class="bnav" aria-label="Navigation de la fiche">${it("fiche","Fiche")}${it("cartes","Cartes")}${it("jets","Lancer","roll")}${it("inv","Inventaire")}<button class="${more?"on":""}" data-act="more" aria-expanded="${!!L.more}">${BNAV_IC.plus}Plus</button></nav>
@@ -1417,7 +1417,7 @@ function sFiche(c,d){const cl=CLASSES[c.classe],sb=cl.subs[c.sub],a1=ANC[c.anc1]
   <h3>Armes</h3>${[c.prim,c.sec].filter(Boolean).map(w=>`<p class="small"><b>${esc(w.n)}</b> &middot; ${w.t} ${sign(d.tr[TK[w.t]]??0)} &middot; ${w.r} &middot; <b>${d.prof}${w.d}</b> ${w.dt}${w.f?` &middot; <span class="muted">${esc(w.f)}</span>`:""}</p>`).join("")||`<p class="small muted">Aucune arme.</p>`}
  </section></div><div class="col">
  <section class="box"><h2>Ressources</h2>
-  <div class="track"><span class="lab" style="color:var(--hp)">PV</span><div class="slots">${slots("hp",d.hp,c.hp,"var(--hp)")}</div><span class="cnt">${c.hp}/${d.hp}</span></div>
+  <div class="track"><span class="lab" style="color:var(--hp)">PV</span><div class="slots">${slots("hp",d.hp,c.hp,"var(--hp)")}</div><span class="cnt">${d.hp-c.hp}/${d.hp}</span></div>
   <div class="track"><span class="lab" style="color:var(--stress)">Stress</span><div class="slots">${slots("stress",d.st,c.stress,"var(--stress)")}</div><span class="cnt">${c.stress}/${d.st}</span></div>
   <div class="track"><span class="lab" style="color:var(--armor)">Armure</span><div class="slots">${slots("armorUsed",d.armor,c.armorUsed,"var(--armor)")}</div><span class="cnt">${c.armorUsed}/${d.armor}</span></div>
   <div class="track"><span class="lab" style="color:var(--hope)">Espoir</span><div class="slots">${slots("hope",d.hopeMax,c.hope,"var(--hope)","dia")}</div><span class="cnt">${c.hope}/${d.hopeMax}</span></div>
@@ -1857,7 +1857,7 @@ function gEnc(){const t=L.table,base=3*(+t.pcs||4)+2+ENC_ADJ.reduce((n,[k,v])=>n
  <p class="small muted" style="margin-top:8px">Pour un adversaire maison : statistiques moyennes du rang, à ajuster.</p><button class="btn pri" data-act="addadv">Ajouter</button></section></div>
  <div class="col"><section class="box"><h2>Adversaires en jeu</h2>${(t.adv||[]).map((a,i)=>`<div class="item"><div class="itemhead"><input data-tp="adv.${i}.name" value="${esc(a.name)}" style="max-width:220px" aria-label="Nom"><span class="chip">${ADVTYPES[a.type]?.[0]||a.type}</span><button class="btn sm danger" data-act="deladv" data-i="${i}">✕</button></div>${(()=>{const r=advRow(a);if(!r)return"";const u=advImgUrl(r[0]),de=advDesc(r);return `${u?`<img src="${u}" alt="" loading="lazy" style="width:100%;aspect-ratio:420/158;object-fit:cover;border-radius:12px;margin:8px 0 4px;display:block">`:""}${de?`<p class="small muted" style="margin:4px 0 8px;font-style:italic">${esc(de)}</p>`:""}<details class="sbx"><summary>Fiche complète</summary>${statBlock(r)}</details>`})()}
   <div class="row r3">${["diff:Difficulté","maj:Majeurs","sev:Graves","atk:Attaque"].map(s=>{const[k,n]=s.split(":");return `<label class="f">${n}<input type="number" data-tp="adv.${i}.${k}" data-num value="${a[k]}"></label>`}).join("")}<label class="f">Dégâts<input data-tp="adv.${i}.dmg" value="${esc(a.dmg)}"></label></div>
-  <div class="track"><span class="lab" style="color:var(--hp)">PV</span><div class="slots">${Array.from({length:a.hpm},(_,j)=>`<button class="slot ${j<a.hp?"on":""}" style="--c:var(--hp)" data-advs="${i}|hp" data-i="${j}" aria-label="PV ${j+1}"></button>`).join("")}</div><span class="cnt">${a.hp}/${a.hpm}</span></div>
+  <div class="track"><span class="lab" style="color:var(--hp)">PV</span><div class="slots">${Array.from({length:a.hpm},(_,j)=>`<button class="slot ${j<a.hpm-a.hp?"on":""}" style="--c:var(--hp)" data-advs="${i}|hp" data-i="${j}" aria-label="PV ${j+1}"></button>`).join("")}</div><span class="cnt">${a.hpm-a.hp}/${a.hpm}</span></div>
   <div class="track"><span class="lab" style="color:var(--stress)">Stress</span><div class="slots">${Array.from({length:a.stm},(_,j)=>`<button class="slot ${j<a.st?"on":""}" style="--c:var(--stress)" data-advs="${i}|st" data-i="${j}" aria-label="Stress ${j+1}"></button>`).join("")}</div><span class="cnt">${a.st}/${a.stm}</span></div>
   <div class="flexgap"><button class="btn sm" data-act="advatk" data-i="${i}">Attaquer (d20${a.atk>=0?"+":""}${a.atk})</button><span class="small" id="advres${i}"></span></div>
   ${area("Capacités et notes","adv."+i+".notes",a.notes||"",2,'data-tpa="1"')}</div>`).join("")||`<p class="small muted">Aucun adversaire.</p>`}
@@ -1948,10 +1948,10 @@ document.addEventListener("click",e=>{
  if(b.dataset.expex&&c){const i=c.exps.findIndex(x=>!x.name.trim());if(i>-1)c.exps[i].name=b.dataset.expex;persist();render();return}
  if(b.dataset.psym&&c){c.psym=b.dataset.psym;c.photo="";persist();render();return}
  if(b.dataset.pcol&&c){c.pcol=b.dataset.pcol;persist();render();return}
- if(b.dataset.slot&&c){const k=b.dataset.slot,i=+b.dataset.i;c[k]=c[k]===i+1?i:i+1;persist();render();return}
+ if(b.dataset.slot&&c){const k=b.dataset.slot,i=+b.dataset.i;if(b.dataset.inv){const n=+b.dataset.n;let r=n-(+c[k]||0);r=r===i+1?i:i+1;c[k]=n-r}else c[k]=c[k]===i+1?i:i+1;persist();render();return}
  if(b.dataset.fear){const i=+b.dataset.fear;L.table.fear=L.table.fear===i+1?i:i+1;saveTable();render();return}
  if(b.dataset.cd){const x=L.table.cds[+b.dataset.cd],i=+b.dataset.i;x.v=x.v===i+1?i:i+1;saveTable();render();return}
- if(b.dataset.advs){const[i,k]=b.dataset.advs.split("|"),a=L.table.adv[+i],j=+b.dataset.i;a[k]=a[k]===j+1?j:j+1;saveTable();render();return}
+ if(b.dataset.advs){const[i,k]=b.dataset.advs.split("|"),a=L.table.adv[+i],j=+b.dataset.i;if(k==="hp"){let r=(+a.hpm||0)-(+a.hp||0);r=r===j+1?j:j+1;a.hp=(+a.hpm||0)-r}else a[k]=a[k]===j+1?j:j+1;saveTable();render();return}
  const a=b.dataset.act,i=+b.dataset.i;if(!a)return;
  const D=c&&derive(c);
  if(a.startsWith("adm")&&admClick(a,b))return;
