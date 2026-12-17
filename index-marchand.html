@@ -1123,12 +1123,12 @@ function sInv(c,d){const g=c.gold,items=c.items||[];const invW=items.filter(x=>x
  <label class="f">Bonus ou malus<input id="it-v" type="number" value="0"></label><label class="f">Avantage<select id="it-a"><option value="0">Aucun</option><option value="1">Avantage</option><option value="-1">Désavantage</option></select></label><label class="f">Sur<select id="it-t">${Object.entries(EFF_TGT).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label></div>
  <label class="f" style="margin-top:8px">Note<input id="it-note" placeholder="Ex. : se dissipe en plein soleil"></label><button class="btn pri" data-act="itemadd" style="margin-top:10px">Ajouter</button></section>
  <section class="box"><h2>Or</h2><div class="row r3">${fld("Poignées","gold.h",g.h,"number","data-num")}${fld("Bourses","gold.b",g.b,"number","data-num")}${fld("Coffres","gold.c",g.c,"number","data-num")}</div><p class="small muted" style="margin-top:6px">10 poignées = 1 bourse, 10 bourses = 1 coffre.</p>${area("Notes d’inventaire","inv",c.inv,3)}${fld("Bonus d’Esquive divers","extraEv",c.extraEv,"number",'data-num data-r="all"')}</section>`}
-function equipEditor(c){const d=derive(c);const wiz=L.view==="wizard";
+function equipEditor(c){const d=derive(c);const wiz=L.view==="wizard"&&!c.gm;
  return `<section class="box"><h2>Armure</h2><p class="small muted">Votre niveau s’ajoute aux seuils de base. Les armures lourdes coûtent de l’Esquive.</p>
  <div class="picks">${Object.entries(ARMORS).map(([k,a])=>`<button class="pick ${c.armor.preset===k?"on":""}" data-armor="${k}"><div class="top"><span class="emb sm">${emblem("shield","#a8b0c8","#d9ad5b",false)}</span><b>${a.n}</b></div><p class="small">Seuils ${k==="none"?"niveau / 2 x niveau":a.major+" / "+a.severe} &middot; Armure ${a.score}</p>${a.feat?`<p class="small muted">${a.feat}</p>`:""}</button>`).join("")}</div>
  ${wiz?"":armorCatalogHtml(c)}${wiz?"":`<details class="fold"><summary>Armure d’un autre rang ou trouvée en jeu : modifier les valeurs</summary><div class="row r3" style="margin-top:10px">${fld("Nom","armor.n",c.armor.n)}${fld("Seuil majeur (base)","armor.major",c.armor.major,"number",'data-num data-r="all"')}${fld("Seuil grave (base)","armor.severe",c.armor.severe,"number",'data-num data-r="all"')}${fld("Score","armor.score",c.armor.score,"number",'data-num data-r="all"')}${fld("Mod. Esquive","armor.ev",c.armor.ev,"number",'data-num data-r="all"')}</div>${fld("Propriétés","armor.feat",c.armor.feat)}</details>`}
  ${d?`<div class="sumline"><span>Esquive <b>${d.ev}</b></span><span>Armure <b>${d.armor}</b></span><span>Seuils <b>${d.major} / ${d.severe}</b></span></div>`:""}</section>
- <section class="box"><h2>Armes en main</h2>
+ <section class="box"><h2>Armes en main</h2>${c.gm?`<p class="okc small" style="margin:0 0 8px">PNJ du MJ : aucune restriction. Toutes les armes et armures des rangs 1 à 4 sont disponibles, une arme secondaire reste possible avec une arme à deux mains, et les armes magiques ne demandent pas de trait d’incantation.</p>`:""}
  ${c.prim||c.sec?`<div class="wgrid">${c.prim?weaponCard(c.prim,"prim",c,d):""}${c.sec?weaponCard(c.sec,"sec",c,d):""}</div>`:`<p class="small muted">Aucune arme en main.</p>`}
  ${wiz?"":customWeaponForm()}
  <details class="fold" ${wiz?"open":""}><summary>Armes principales de départ (rang 1)</summary><p class="small muted" style="margin-top:8px">Les armes magiques exigent un trait d’incantation. Une arme à deux mains interdit l’arme secondaire.</p>${weaponTable(c,PRIM,"prim")}</details>
@@ -1164,7 +1164,7 @@ function derive(c){
  return{hopeMax:Math.max(0,6-(+c.scars||0)),prof,hp,st,ev,major,severe,armor,cards,exps,tier:tier(L_),tr:effTraits(c)};
 }
 function canWrite(c){return L.mode==="local"||c.owner===L.me.id||L.me.canEdit}
-function weaponOk(c,w,slot){
+function weaponOk(c,w,slot){if(c&&c.gm)return "";
  if(w.dt==="mag"&&!scTrait(c))return "Arme magique : il faut une sous-classe avec un trait d’incantation.";
  if(slot==="sec"&&c.prim&&c.prim.h===2)return "Votre arme principale se tient à deux mains.";
  if(slot==="prim"&&w.h===2&&c.sec)return "Arme à deux mains : votre arme secondaire sera retirée.";
@@ -2329,7 +2329,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.set==="anc1"&&!c.mixed)c.anc2=b.dataset.v;persist();render();return}
  if(b.dataset.armorx&&c){const a=ACAT.find(x=>x.k===b.dataset.armorx);if(a){c.armor={n:a.n,major:a.major,severe:a.severe,score:a.score,ev:a.ev,trm:a.trm,feat:a.feat,preset:a.k};c.armorUsed=0;persist();render()}return}
  if(b.dataset.armor&&c){const k=b.dataset.armor;c.armor={...ARMORS[k],preset:k};c.armorUsed=0;persist();render();return}
- if(b.dataset.weap&&c){const slot=b.dataset.weap,list=(slot==="prim"?PRIM:SECO).concat(WCAT),w=list.find(x=>x.id===b.dataset.id);if(L.view==="sheet"&&c[slot]&&c[slot].id!==w.id){c.items=c.items||[];c.items.push({id:uid(),name:c[slot].n,cat:"Arme",qty:1,w:c[slot]})}c[slot]={...w};if(slot==="prim"&&w.h===2)c.sec=null;persist();render();return}
+ if(b.dataset.weap&&c){const slot=b.dataset.weap,list=(slot==="prim"?PRIM:SECO).concat(WCAT),w=list.find(x=>x.id===b.dataset.id);if(L.view==="sheet"&&c[slot]&&c[slot].id!==w.id){c.items=c.items||[];c.items.push({id:uid(),name:c[slot].n,cat:"Arme",qty:1,w:c[slot]})}c[slot]={...w};if(slot==="prim"&&w.h===2&&!c.gm)c.sec=null;persist();render();return}
  if(b.dataset.card&&c){const[dm,name]=b.dataset.card.split("|");const i=c.cards.findIndex(x=>x.name===name);if(i>-1)c.cards.splice(i,1);else if(c.cards.length<startCards(c))c.cards.push(mkCard(dm,CARDS1[dm].find(x=>x[0]===name)));persist();render();return}
  if(b.dataset.expex&&c){const i=c.exps.findIndex(x=>!x.name.trim());if(i>-1)c.exps[i].name=b.dataset.expex;persist();render();return}
  if(b.dataset.psym&&c){c.psym=b.dataset.psym;c.photo="";persist();render();return}
@@ -2394,12 +2394,12 @@ document.addEventListener("click",e=>{
   case "stow":{const k=b.dataset.k;if(c[k]){c.items=c.items||[];c.items.push({id:uid(),name:c[k].n,cat:"Arme",qty:1,w:c[k]});c[k]=null;toast("Arme rangée. En plein danger, changer d’arme coûte 1 Stress.")}break}
   case "wield":{const k=b.dataset.k,it=c.items[i],w=it.w;const why=weaponOk(c,w,k);if(why&&!why.startsWith("Arme à deux mains")){toast(why);return}
    c.items.splice(i,1);if(c[k])c.items.push({id:uid(),name:c[k].n,cat:"Arme",qty:1,w:c[k]});c[k]=w;
-   if(k==="prim"&&w.h===2&&c.sec){c.items.push({id:uid(),name:c.sec.n,cat:"Arme",qty:1,w:c.sec});c.sec=null}toast(w.n+" en main. En plein danger, changer d’arme coûte 1 Stress.");break}
+    if(k==="prim"&&w.h===2&&c.sec&&!c.gm){c.items.push({id:uid(),name:c.sec.n,cat:"Arme",qty:1,w:c.sec});c.sec=null}toast(w.n+" en main. En plein danger, changer d’arme coûte 1 Stress.");break}
   case "cweq":{const g=id=>document.getElementById(id).value;const n=g("cw-n").trim(),dmg=g("cw-d").trim();if(!n||!/d\d+/.test(dmg)){toast("Indiquez un nom et des dégâts du type d10+3.");return}
    const w=W("c"+uid(),n,g("cw-t"),g("cw-r"),dmg,g("cw-dt"),+g("cw-h"),g("cw-f").trim(),+g("cw-ev")||0,+g("cw-arm")||0);const k=b.dataset.k;
    if(k==="inv"){c.items=c.items||[];c.items.push({id:uid(),name:n,cat:"Arme",qty:1,w});toast("Arme ajoutée à l’inventaire.");break}
    const why=weaponOk(c,w,k);if(why&&!why.startsWith("Arme à deux mains")){toast(why);return}
-   c.items=c.items||[];if(c[k])c.items.push({id:uid(),name:c[k].n,cat:"Arme",qty:1,w:c[k]});c[k]=w;if(k==="prim"&&w.h===2&&c.sec){c.items.push({id:uid(),name:c.sec.n,cat:"Arme",qty:1,w:c.sec});c.sec=null}toast(n+" en main.");break}
+   c.items=c.items||[];if(c[k])c.items.push({id:uid(),name:c[k].n,cat:"Arme",qty:1,w:c[k]});c[k]=w; if(k==="prim"&&w.h===2&&c.sec&&!c.gm){c.items.push({id:uid(),name:c.sec.n,cat:"Arme",qty:1,w:c.sec});c.sec=null}toast(n+" en main.");break}
 
   case "shopf":{const F=b.dataset.s==="g"?GSHOP_F:SHOP_F;if(b.dataset.f==="cat"){F.cat=b.dataset.v;F.tier=0}else F.tier=+b.dataset.v;F.n=b.dataset.s==="g"?40:30;render();return}
   case "shopmore":{if(b.dataset.s==="sale"){GSALE_N+=40;const el=document.getElementById("shopres-sale");if(el)el.innerHTML=shopSaleHtml();return}const F=b.dataset.s==="g"?GSHOP_F:SHOP_F;F.n+=b.dataset.s==="g"?40:30;const el=document.getElementById("shopres-"+b.dataset.s);if(el)el.innerHTML=shopRes(b.dataset.s);return}
