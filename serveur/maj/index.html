@@ -740,7 +740,7 @@ function clean(o){return JSON.parse(JSON.stringify(o))}
 const charPath=c=>"players/"+(c.owner||L.me.id)+"/chars/"+c.id;
 /* Résumé public d'un personnage (nom, classe, niveau, PV) pour le bandeau du groupe */
 const partyPath=c=>"table/party/"+(c.owner||L.me.id)+"~"+c.id;const partySent={};
-function publishParty(c){if(L.mode!=="db"||!db)return;if(c.owner&&c.owner!==L.me.id&&!L.me.canEdit)return;const s=partySummary(c);if(!s)return;
+function publishParty(c){if(L.mode!=="db"||!db)return;if(c.owner&&c.owner!==L.me.id&&!L.me.canEdit)return;if(c.gm){if(partySent[c.id]!=="gm"){partySent[c.id]="gm";db.doc(partyPath(c)).delete().catch(()=>{})}return}const s=partySummary(c);if(!s)return;
  const key=JSON.stringify(Object.assign({},s,{updatedAt:0}));if(partySent[c.id]===key)return;partySent[c.id]=key;db.doc(partyPath(c)).set(s).catch(()=>{delete partySent[c.id]})}
 const touched=new Set();function touchIndex(o){o=o||L.me.id;if(touched.has(o)||o!==L.me.id)return;touched.add(o);db.doc("players/"+o).set({updatedAt:Date.now()}).catch(()=>touched.delete(o))}
 function saveChar(c){c.updatedAt=Date.now();if(L.mode!=="db"){saveLocal();return}
@@ -1136,7 +1136,7 @@ function equipEditor(c){const d=derive(c);const wiz=L.view==="wizard";
 /* =================== CALCULS =================== */
 const tier=l=>l>=8?4:l>=5?3:l>=2?2:1;
 function advCount(c,k){let n=0;for(let l=2;l<=c.level;l++)(c.adv[l]||[]).forEach(x=>{if(x===k)n++});return n}
-function scTrait(c){const s=CLASSES[c.classe]?.subs[c.sub];return s?s.sc:""}
+function scTrait(c){const s=CLASSES[c.classe]?.subs[c.sub];return(s&&s.sc)||multiSc(c)}
 /* Cumul des traits : +1 par niveau choisi (c.tup), marques effacées aux niveaux 5 et 8, bonus conservé */
 const tupLo=l=>l>=8?8:l>=5?5:2;
 const tupHas=(c,l)=>((c.adv||{})[l]||[]).includes("trait");
@@ -1258,10 +1258,10 @@ async function buildSheetPdf(c){
  P.rect(rx-62,y+12,62,62,{fill:"#ffffff",stroke:ACC,lw:1.2,r:8});label(rx-31,y+26,"Niveau",{align:"center"});P.text(rx-31,y+56,c.level,{size:26,font:"B",align:"center",color:INK});P.text(rx-31,y+68,"Rang "+d.tier,{size:7,align:"center",color:MUT});
  const tx=M+20,tmax=rx-72-tx;
  P.text(tx,y+30,c.name||"Sans nom",{size:22,font:"B",max:tmax});
- P.text(tx,y+46,cl.n+(sb.n?"  ·  "+sb.n:""),{size:11,font:"B",color:ACC,max:tmax});
+ P.text(tx,y+46,cl.n+(multiName(c)?" / "+multiName(c):"")+(sb.n?"  ·  "+sb.n:""),{size:11,font:"B",color:ACC,max:tmax});
  P.text(tx,y+60,"Héritage : "+(a1?a1.n:"")+(a2&&a2!==a1?" / "+a2.n:"")+(cm?"  ·  "+cm.n:""),{size:9,color:INK,max:tmax});
- let cx=tx;cl.dom.forEach(dm=>{const w=P.tw(dm.toUpperCase(),6.6,"B",.8)+14;P.rect(cx,y+67,w,12,{fill:DOMCOL[dm]||ACC,r:6});P.text(cx+7,y+75.6,dm,{size:6.6,font:"B",color:"#ffffff",cs:.8,upper:true});cx+=w+5});
- const who=[c.player&&("Joueur : "+c.player),c.pronouns,sb.sc&&("Incantation : "+sb.sc)].filter(Boolean).join("  ·  ");if(who)P.text(cx+6,y+76,who,{size:7.5,color:MUT,max:rx-72-cx-6});
+ let cx=tx;cl.dom.concat(multiDom(c)).forEach(dm=>{const w=P.tw(dm.toUpperCase(),6.6,"B",.8)+14;P.rect(cx,y+67,w,12,{fill:DOMCOL[dm]||ACC,r:6});P.text(cx+7,y+75.6,dm,{size:6.6,font:"B",color:"#ffffff",cs:.8,upper:true});cx+=w+5});
+ const who=[c.player&&("Joueur : "+c.player),c.pronouns,scText(c)&&("Incantation : "+scText(c))].filter(Boolean).join("  ·  ");if(who)P.text(cx+6,y+76,who,{size:7.5,color:MUT,max:rx-72-cx-6});
  y+=ph+12;
  /* Défense */
  const gh=58,gw=[64,150,96];let gx=M;
@@ -1302,7 +1302,7 @@ async function buildSheetPdf(c){
  const ar=c.armor||{};row("Armure",ar.n||"Sans armure",ar.preset==="none"?"Seuils : niveau / 2 x niveau":"Seuils de base "+(+ar.major||0)+" / "+(+ar.severe||0),"Score "+(+ar.score||0),ar.feat);y+=4;
  const invw=(c.items||[]).filter(x=>x.cat==="Arme"&&x.w).slice(0,2);if(invw.length){label(M,y+6,"Armes en inventaire (2 au plus)");y+=10;invw.forEach(it=>{const w=it.w;row((SECO.some(s=>s.id===w.id)||(WCAT.find(s=>s.id===w.id)||{}).slot==="S")?"Secondaire":"Principale",w.n,w.t+"  ·  "+w.r,d.prof+w.d+(w.dt==="mag"?" mag.":" phy."),w.f)});y+=4}
  /* Capacités */
- const blocks=[];cl.feats.forEach(f=>blocks.push(["Classe",f[0],f[1],ACC]));subFeats(c).forEach(f=>blocks.push([sb.n+" · "+f[0],f[1],f[2],ACC2]));
+ const blocks=[];cl.feats.forEach(f=>blocks.push(["Classe",f[0],f[1],ACC]));subFeats(c).forEach(f=>blocks.push([sb.n+" · "+f[0],f[1],f[2],ACC2]));multiFeats(c).forEach(f=>blocks.push([f[0],f[1],f[2],ACC2]));
  if(a1)blocks.push(["Ascendance · "+a1.n,a1.f[0][0],a1.f[0][1],"#4d4766"]);if(a2)blocks.push(["Ascendance · "+a2.n,a2.f[1][0],a2.f[1][1],"#4d4766"]);if(cm)blocks.push(["Communauté · "+cm.n,cm.f[0],cm.f[1],"#4d4766"]);
  const colW=(CW-12)/2;if(y+60>bottom){P.add();y=M}y=head(M,y,CW,"Capacités");let cy=[y,y];
  blocks.forEach(([src,n,t,colr])=>{const lines=P.wrap(t,colW-14,7.5);const h=26+lines.length*9+6;let k=cy[0]<=cy[1]?0:1;if(cy[k]+h>bottom){k=1-k;if(cy[k]+h>bottom){P.add();cy=[M,M];k=0}}
@@ -1410,8 +1410,8 @@ function storyBtns(){return `<div class="note" style="margin-bottom:12px"><div c
 function publicStrip(){const t=L.table,pub=(t.cds||[]).filter(x=>x.pub);if(!pub.length)return "";
  return `<section class="box"><h2>Comptes à rebours</h2>${pub.map(x=>`<div class="cd"><span><b>${esc(x.name)}</b></span><span class="chip">${x.v}/${x.max}</span></div>`).join("")}</section>`}
 function renderHome(){
- const mine=L.chars.filter(c=>L.mode==="local"||c.owner===L.me.id),others=L.chars.filter(c=>L.mode==="db"&&c.owner!==L.me.id);
- const card=c=>{const cl=CLASSES[c.classe];return `<button class="pc" data-open="${c.id}"><div class="pimg">${portrait(c)}<div class="pname"><span>${cl?cl.n:""}${c.sub&&cl?" &middot; "+cl.subs[c.sub].n:""} &middot; Niv. ${c.level}</span><b>${esc(c.name||"Sans nom")}</b></div></div><div class="pbody"><span class="small muted">${c.anc1?ANC[c.anc1].n:""}${c.comm?" &middot; "+COMM[c.comm].n:""}</span>${bars(c)}${c.example?`<span class="chip">Exemple</span>`:""}</div></button>`};
+ const mineAll=L.chars.filter(c=>L.mode==="local"||c.owner===L.me.id),mine=mineAll.filter(c=>!c.gm),gmc=mineAll.filter(c=>c.gm),others=L.chars.filter(c=>L.mode==="db"&&c.owner!==L.me.id);
+ const card=c=>{const cl=CLASSES[c.classe];return `<div class="pcw"><button class="pc" data-open="${c.id}"><div class="pimg">${portrait(c)}<div class="pname"><span>${cl?cl.n:""}${multiName(c)?" / "+multiName(c):""}${c.sub&&cl?" &middot; "+cl.subs[c.sub].n:""} &middot; Niv. ${c.level}</span><b>${esc(c.name||"Sans nom")}</b></div></div><div class="pbody"><span class="small muted">${c.anc1?ANC[c.anc1].n:""}${c.comm?" &middot; "+COMM[c.comm].n:""}</span>${bars(c)}${c.example?`<span class="chip">Exemple</span>`:""}${c.gm?`<span class="chip">MJ seulement</span>`:""}</div></button>${mineAll.includes(c)?charDelBtn(c):""}</div>`};
  return `<div class="col">
   ${L.mode==="local"?`<div class="note">Mode local : vos personnages restent dans ce navigateur. Ouvrez la page depuis claude.ai, connecté, pour partager la table avec le groupe et le MJ.</div>`:""}
   ${renderAccount()}
@@ -1419,6 +1419,7 @@ function renderHome(){
   ${publicStrip()}
   <section class="box"><div class="flexgap" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Mes personnages</h2><div class="flexgap">${L.wiz?`<button class="btn" data-act="resume">Reprendre la création</button>`:""}<button class="btn" data-act="dlall">Télécharger mes fiches</button><button class="btn pri" data-act="newwiz">Créer un personnage</button></div></div>
   ${mine.length?`<div class="pcs">${mine.map(card).join("")}</div>`:`<div class="empty"><div class="emb">${emblem("star","#d9ad5b","#b783ea")}</div><p>Aucun personnage pour l’instant.</p><p class="small">L’assistant vous guide en 10 étapes, avec toutes les règles de création.</p></div>`}</section>
+  ${gmc.length||(L.mode==="db"&&L.me.canEdit)?`<section class="box"><div class="flexgap" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">PNJ détaillés du MJ</h2><button class="btn" onclick="gmCharNew()">Créer un PNJ détaillé</button></div><p class="small muted" style="margin:0 0 10px">Des personnages complets, visibles par le MJ uniquement. Ils n’apparaissent pas dans le groupe.</p>${gmc.length?`<div class="pcs">${gmc.map(card).join("")}</div>`:`<p class="small muted">Aucun pour l’instant.</p>`}</section>`:""}
   <section class="box">${importBlock()}</section>
   ${others.length&&L.me.canEdit?`<section class="box"><h2>Fiches des joueurs</h2><p class="small muted">Visible par le MJ uniquement. Les joueurs ne voient que leurs propres personnages.</p><div class="pcs">${others.map(card).join("")}</div></section>`:""}
  </div>`}
@@ -1431,7 +1432,7 @@ function renderWizard(){
  const w=L.wiz,c=w.d,s=w.step;
  const body=[wClass,wSub,wAnc,wComm,wTraits,wEquip,wExp,wCards,wPortrait,wStory][s](c);
  const errs=validate(c);
- return `<div class="flexgap" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Nouveau personnage</h2><button class="btn sm" data-act="home">Quitter (brouillon gardé)</button></div>
+ return `<div class="flexgap" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">${c.gm?"Nouveau PNJ détaillé (visible du MJ seulement)":"Nouveau personnage"}</h2><button class="btn sm" data-act="home">Quitter (brouillon gardé)</button></div>
  <div class="steps">${STEPS.map((n,i)=>`<button class="${i===s?"on":stepDone(c,i)?"done":""}" data-step="${i}">${i+1}. ${n}</button>`).join("")}</div>
  <div class="wizgrid"><div class="col">${body}
   <div class="wiznav"><button class="btn" data-step="${Math.max(0,s-1)}" ${s===0?"disabled":""}>Précédent</button>
@@ -1523,7 +1524,7 @@ function sFiche(c,d){const cl=CLASSES[c.classe],sb=cl.subs[c.sub],a1=ANC[c.anc1]
  return `${c.example?`<div class="note" style="margin-bottom:12px">Fiche d’exemple. Modifiez-la ou créez votre propre personnage. <button class="btn sm" data-act="unexample">Masquer</button></div>`:""}
  <div class="grid"><div class="col">
  <section class="box"><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center"><div class="portrait">${portrait(c)}</div>
-  <div style="min-width:0">${fld("Nom","name",c.name)}<p class="small muted" style="margin:6px 0 0">${cl.n} &middot; ${sb.n} &middot; ${ANC[c.anc1].n}${c.anc2&&c.anc2!==c.anc1?" / "+ANC[c.anc2].n:""} &middot; ${cm.n}<br>Niveau ${c.level} &middot; Rang ${d.tier} &middot; Incantation : <b>${sb.sc||"aucune"}</b> &middot; ${cl.dom.map(x=>`<b style="color:${DOMCOL[x]}">${x}</b>`).join(" &amp; ")}</p></div></div></section>
+  <div style="min-width:0">${fld("Nom","name",c.name)}<p class="small muted" style="margin:6px 0 0">${cl.n}${multiName(c)?" / "+multiName(c):""} &middot; ${sb.n} &middot; ${ANC[c.anc1].n}${c.anc2&&c.anc2!==c.anc1?" / "+ANC[c.anc2].n:""} &middot; ${cm.n}<br>Niveau ${c.level} &middot; Rang ${d.tier} &middot; Incantation : <b>${scText(c)||"aucune"}</b> &middot; ${cl.dom.concat(multiDom(c)).map(x=>`<b style="color:${DOMCOL[x]}">${x}</b>`).join(" &amp; ")}</p></div></div></section>
  <section class="box"><h2>Traits</h2><p class="small muted" style="margin:0 0 8px">Cocher un trait le marque et ajoute +1. Aux paliers (niveaux 5 et 8), effacez les marques : les +1 déjà gagnés restent.</p><div class="traits">${TRAITS.map(([k,n,v])=>`<div class="trait ${markedT(c,k)?"mk":""}"><b>${n}</b><span class="ttot" aria-label="${n} total">${sign(d.tr[k])}</span><span class="tcalc">base ${sign(+(c.traits[k].v??0))}${tupCount(c,k)?` + ${tupCount(c,k)} bonus`:""}${d.tr[k]!==+(c.traits[k].v??0)+tupCount(c,k)?` &middot; effets ${sign(d.tr[k]-(+(c.traits[k].v??0))-tupCount(c,k))}`:""}</span><label class="tbase">Base<input type="number" min="-3" max="8" data-p="traits.${k}.v" data-num data-r="all" value="${c.traits[k].v??0}" aria-label="Base ${n}"></label><span class="verbs">${v}</span><button type="button" class="btn sm troll" data-act="quickroll" data-k="${k}">Lancer</button><label><input type="checkbox" data-tm="${k}" ${markedT(c,k)?"checked":""} ${tupMarked(c,k)?"disabled":""}>marqué (+1)</label></div>`).join("")}</div>${TRAITS.some(([k])=>c.traits[k].m)?`<div class="flexgap" style="margin-top:10px"><button class="btn sm" data-act="trclear">Effacer toutes les marques (garde les +1)</button></div>`:""}</section>
  <section class="box"><h2>Défense</h2><div class="stats"><div class="stat"><small>Esquive</small><strong>${d.ev}</strong></div><div class="stat"><small>Armure</small><strong>${d.armor}</strong></div><div class="stat"><small>Compétence</small><strong>${d.prof}</strong></div><div class="stat"><small>Niveau</small><strong>${c.level}</strong></div></div>
   <h3>Seuils de dégâts</h3><div class="thresh"><span class="seg">Mineurs &middot; 1 PV</span><span class="num">${d.major}</span><span class="seg">Majeurs &middot; 2 PV</span><span class="num">${d.severe}</span><span class="seg">Graves &middot; 3 PV</span></div>
@@ -1547,7 +1548,7 @@ function sFiche(c,d){const cl=CLASSES[c.classe],sb=cl.subs[c.sub],a1=ANC[c.anc1]
  <section class="box"><h2>Capacités</h2>
   <div class="feat hope"><span class="tag">Capacité d’Espoir &middot; 3 Espoir</span><b>${cl.hope[0]}</b><p>${cl.hope[1]}</p></div>
   ${cl.feats.map(f=>`<div class="feat"><span class="tag">Classe</span><b>${f[0]}</b><p>${f[1]}</p></div>`).join("")}
-  ${subFeats(c).map(f=>`<div class="feat"><span class="tag">Sous-classe &middot; ${f[0]}</span><b>${f[1]}</b><p>${f[2]}</p></div>`).join("")}${SUBX[c.sub]&&advCount(c,"sub")<2?`<p class="small muted">${advCount(c,"sub")?"Maîtrise":"Spécialisation"} : choisissez « Carte de sous-classe » dans Progression (rang 3 et plus).</p>`:""}${beastHtml(c)}
+  ${subFeats(c).map(f=>`<div class="feat"><span class="tag">Sous-classe &middot; ${f[0]}</span><b>${f[1]}</b><p>${f[2]}</p></div>`).join("")}${multiFeats(c).map(f=>`<div class="feat"><span class="tag">${f[0]}</span><b>${f[1]}</b><p>${f[2]}</p></div>`).join("")}${SUBX[c.sub]&&advCount(c,"sub")<2?`<p class="small muted">${advCount(c,"sub")?"Maîtrise":"Spécialisation"} : choisissez « Carte de sous-classe » dans Progression (rang 3 et plus).</p>`:""}${beastHtml(c)}
   <div class="feat anc"><span class="tag">Ascendance &middot; ${ANC[c.anc1].n}</span><b>${a1[0]}</b><p>${a1[1]}</p></div>
   <div class="feat anc"><span class="tag">Ascendance &middot; ${ANC[c.anc2||c.anc1].n}</span><b>${a2[0]}</b><p>${a2[1]}</p></div>
   <div class="feat anc"><span class="tag">Communauté &middot; ${cm.n}</span><b>${cm.f[0]}</b><p>${cm.f[1]}</p></div>
@@ -1625,13 +1626,13 @@ function sCartes(c,d){const cl=CLASSES[c.classe];const load=c.cards.filter(x=>x.
   <div class="row r3">${fld("Nom","cards."+i+".name",x.name)}${fld("Type","cards."+i+".type",x.type)}${fld("Niveau","cards."+i+".level",x.level,"number","data-num")}${fld("Rappel","cards."+i+".recall",x.recall,"number","data-num")}</div>${area("Effet","cards."+i+".text",x.text,2)}</div>`;
  return `<div class="grid"><div class="col"><section class="box"><h2>Cartes équipées</h2><p class="small ${load>5?"warn":"muted"}">${load}/5 actives. Possédées : ${c.cards.length}, attendues : ${d.cards}. Sortir une carte du caveau coûte son rappel en Stress, sauf au repos.</p>
  ${c.cards.map((x,i)=>x.loc==="loadout"?card(x,i):"").join("")||`<p class="muted">Aucune carte active.</p>`}
- <div class="row"><label class="f">Ajouter une carte (niveau ${c.level} ou moins)<select id="addc"><option value="">Choisir…</option>${(()=>{const own=new Set(c.cards.map(x=>x.name));let h="";for(let lv=1;lv<=c.level;lv++){const l=LIB.filter(x=>x[3]===lv&&cl.dom.includes(x[2])&&!own.has(x[1]));if(l.length)h+=`<optgroup label="Niveau ${lv}">${l.map(x=>`<option value="${esc(x[1])}">${x[2]} · ${esc(x[1])} (${x[4]}, rappel ${x[5]})</option>`).join("")}</optgroup>`}return h})()}<option value="__custom">Carte personnalisée…</option></select></label></div>
+ <div class="row"><label class="f">Ajouter une carte (niveau ${c.level} ou moins${multiDom(c).length?", "+multiDom(c)[0]+" niveau "+multiMax(c)+" ou moins":""})<select id="addc"><option value="">Choisir…</option>${(()=>{const own=new Set(c.cards.map(x=>x.name));let h="";for(let lv=1;lv<=c.level;lv++){const l=LIB.filter(x=>x[3]===lv&&(cl.dom.includes(x[2])||multiCardOk(c,x))&&!own.has(x[1]));if(l.length)h+=`<optgroup label="Niveau ${lv}">${l.map(x=>`<option value="${esc(x[1])}">${x[2]} · ${esc(x[1])} (${x[4]}, rappel ${x[5]})</option>`).join("")}</optgroup>`}return h})()}<option value="__custom">Carte personnalisée…</option></select></label></div>
  <div class="flexgap" style="margin-top:8px"><button class="btn pri" data-act="addcard">Ajouter</button><button class="btn" data-act="addblank">Carte vierge (niveau supérieur)</button></div></section></div>
  <div class="col"><section class="box"><h2>Caveau</h2>${c.cards.map((x,i)=>x.loc==="vault"?card(x,i):"").join("")||`<p class="small muted">Cartes inactives.</p>`}</section></div></div>`}
 function tupPick(c,l){const tp=(c.tup||{})[l]||["",""];
  return `<div class="adv"><b class="small">Traits +1</b>${[0,1].map(j=>`<select data-tup="${l}" data-k="${j}" aria-label="Trait amélioré ${j+1} au niveau ${l}"><option value="">Choisir…</option>${TRAITS.filter(([k])=>k===tp[j]||(!tupMarkedTo(c,k,l-1,tupLo(l))&&tp[1-j]!==k)).map(([k,n])=>`<option value="${k}" ${tp[j]===k?"selected":""}>${n}</option>`).join("")}</select>`).join("")}</div>`}
 function sProg(c,d){let rows="";for(let l=2;l<=10;l++){const a=c.adv[l]||["",""],t=tier(l),locked=l>c.level,both=a.includes("prof")||a.includes("multi"),bad=a.some(x=>(x==="sub"||x==="multi")&&t<3);
- rows+=`<div class="adv" style="${locked?"opacity:.45":""}"><b>Niv. ${l}</b><select data-adv="${l}" data-k="0" ${locked?"disabled":""} aria-label="Niveau ${l} choix 1">${optsObj(ADVOPT,a[0]||"",v=>v)}</select><select data-adv="${l}" data-k="1" ${locked||both?"disabled":""} aria-label="Niveau ${l} choix 2">${optsObj(ADVOPT,both?"":(a[1]||""),v=>v)}</select></div>${!locked&&a.includes("trait")?tupPick(c,l):""}${bad?`<p class="warn">Niveau ${l} : option réservée au rang 3 et plus.</p>`:""}${[2,5,8].includes(l)&&!locked?`<p class="okc small">Palier : +1 Compétence, nouvelle Expérience à +2${l>2?", traits marqués effacés":""}.</p>`:""}`}
+ rows+=`<div class="adv" style="${locked?"opacity:.45":""}"><b>Niv. ${l}</b><select data-adv="${l}" data-k="0" ${locked?"disabled":""} aria-label="Niveau ${l} choix 1">${optsObj(ADVOPT,a[0]||"",v=>v)}</select><select data-adv="${l}" data-k="1" ${locked||both?"disabled":""} aria-label="Niveau ${l} choix 2">${optsObj(ADVOPT,both?"":(a[1]||""),v=>v)}</select></div>${!locked&&a.includes("trait")?tupPick(c,l):""}${!locked&&a.includes("multi")?multiBox(c,l):""}${bad?`<p class="warn">Niveau ${l} : option réservée au rang 3 et plus.</p>`:""}${[2,5,8].includes(l)&&!locked?`<p class="okc small">Palier : +1 Compétence, nouvelle Expérience à +2${l>2?", traits marqués effacés":""}.</p>`:""}`}
  return `<div class="grid"><div class="col"><section class="box"><h2>Montée de niveau</h2><p class="small muted">Chaque niveau : 2 améliorations, +1 à tous les seuils (automatique) et une nouvelle carte de domaine de votre niveau ou inférieur.</p>
  <div class="flexgap" style="margin-bottom:14px"><button class="btn pri" data-act="levelup" ${c.level>=10?"disabled":""}>Passer au niveau ${Math.min(10,c.level+1)}</button>${c.level>1?`<button class="btn sm" data-act="leveldown">Revenir au niveau ${c.level-1}</button>`:""}</div>${rows}</section></div>
  <div class="col"><section class="box"><h2>Récapitulatif</h2><div class="stats">${[["Rang",d.tier],["Compétence",d.prof],["PV max",d.hp],["Stress max",d.st],["Esquive",d.ev],["Cartes",d.cards],["Expériences",d.exps],["Seuils",d.major+"/"+d.severe]].map(([a,b])=>`<div class="stat"><small>${a}</small><strong>${b}</strong></div>`).join("")}</div>
@@ -1641,7 +1642,7 @@ function sHist(c){const cl=CLASSES[c.classe];return `<div class="grid"><div clas
  <section class="box"><h2>Questions de background</h2>${cl.q.map((q,i)=>area(q,"bg.answers."+i,c.bg.answers[i]||"",2)).join("")}</section></div>
  <div class="col"><section class="box"><h2>Liens et notes</h2>${area("Connexions","bg.links",c.bg.links,4)}${area("Notes de campagne","bg.notes",c.bg.notes,6)}</section>
  <section class="box"><h2>Sauvegarde</h2><p class="small muted">Téléchargez la fiche en fichier pour la garder sur votre téléphone, votre PC ou un Drive commun. Le fichier contient tout, portrait compris.</p>
- <div class="flexgap"><button class="btn sm pri" data-act="pdf">Fiche PDF à imprimer</button><button class="btn sm" data-act="dlchar">Sauvegarde (.json)</button><button class="btn sm" data-act="copy">Copier le texte</button><button class="btn sm" data-act="dup">Dupliquer</button><button class="btn sm danger" data-act="del" id="delbtn">Supprimer ce personnage</button></div>
+ ${gmCan()&&canWrite(c)?`<label class="small flexgap" style="margin-bottom:10px"><input type="checkbox" ${c.gm?"checked":""} onchange="gmCharToggle(this)" style="width:auto">PNJ du MJ : fiche visible par le MJ seulement, absente du groupe des joueurs</label>`:""}<div class="flexgap"><button class="btn sm pri" data-act="pdf">Fiche PDF à imprimer</button><button class="btn sm" data-act="dlchar">Sauvegarde (.json)</button><button class="btn sm" data-act="copy">Copier le texte</button><button class="btn sm" data-act="dup">Dupliquer</button><button class="btn sm danger" data-act="del" id="delbtn">Supprimer ce personnage</button></div>
  <textarea id="exptxt" rows="3" readonly style="margin-top:8px">${esc(JSON.stringify(c))}</textarea>
  ${importBlock()}</section></div></div>`}
 function importBlock(){return `<h3>Importer un personnage</h3><div class="flexgap"><label class="btn sm">Choisir un fichier .json<input type="file" accept=".json,application/json,text/plain" data-importfile hidden></label><span id="impres" class="small"></span></div>
@@ -1721,7 +1722,7 @@ function pnjCtl(){const sw=`<div class="schips mode" style="margin:8px 0 0"><but
  if(PNJ_SRC==="mon")return sw+`<div class="schips">${[0,1,2,3,4].map(r=>`<button class="${MON_R===r?"on":""}" data-pr="${r}" onclick="monFilt('r',${r})">${r?"Rang "+r:"Tous"}</button>`).join("")}</div><input class="ssearch" type="search" value="${esc(MON_Q)}" placeholder="Rechercher un monstre (gobelin, dragon...)" aria-label="Rechercher un monstre" oninput="monFilt('q',this.value)">`;
  return sw+`<div class="schips">${[["","Tous"],["fav","Favoris"],["allie","Alliés"],["neutre","Neutres"],["hostile","Hostiles"]].map(([k,n])=>`<button class="${PNJ_F.att===k?"on":""}" data-pf="${k}" onclick="pnjFilt('att','${k}')">${n}</button>`).join("")}</div><input class="ssearch" type="search" value="${esc(PNJ_F.q)}" placeholder="Rechercher un PNJ" aria-label="Rechercher un PNJ" oninput="pnjFilt('q',this.value)">`}
 function pnjChips(){return `<div class="pnjctl">${pnjCtl()}</div>`}
-function gPnj(){return `<section class="box"><div class="pnjbar"><h2 style="margin:0">PNJ et monstres</h2><button class="btn pri pnjnew" style="${PNJ_SRC==='pnj'?'':'display:none'}" onclick="pnjNew()">Nouveau PNJ</button></div><p class="small muted" style="margin:6px 0 0">PNJ visibles par vous seul, monstres du jeu avec leur fiche complète. Un clic ouvre en grand, Échap ou un clic à côté ferme. Le bouton PNJ en bas à droite ouvre cette liste depuis n’importe quel onglet du MJ. Pour suivre un combat, voir l’onglet Combat.</p>${pnjChips()}<div id="pnjgrid" class="pnjgrid" style="margin-top:10px">${pnjGridHtml()}</div></section>`}
+function gPnj(){return `<section class="box"><div class="pnjbar"><h2 style="margin:0">PNJ et monstres</h2><button class="btn pri pnjnew" style="${PNJ_SRC==='pnj'?'':'display:none'}" onclick="pnjNew()">Nouveau PNJ</button></div><p class="small muted" style="margin:6px 0 0">PNJ visibles par vous seul, monstres du jeu avec leur fiche complète. Un clic ouvre en grand, Échap ou un clic à côté ferme. Le bouton PNJ en bas à droite ouvre cette liste depuis n’importe quel onglet du MJ. Pour suivre un combat, voir l’onglet Combat.</p>${gmCharsBox()}${pnjChips()}<div id="pnjgrid" class="pnjgrid" style="margin-top:10px">${pnjGridHtml()}</div></section>`}
 function pnjFab(){return `<button class="pnjfab" onclick="pnjQuick()" aria-label="Ouvrir les PNJ">PNJ</button>`}
 function pnjNew(){const p={id:uid(),name:"Nouveau PNJ",att:"neutre",role:"",place:"",look:"",voice:"",want:"",secret:"",notes:"",hp:0,hpmax:0,stress:0,stressmax:0,arme:"",armure:"",objets:"",diff:"",fav:false};L_PNJ.list.push(p);pnjSave();pnjGridRefresh();pnjOpen(p.id,true)}
 function pnjBigOn(){try{return localStorage.getItem("dh-pnjbig")==="1"}catch(e){return false}}
@@ -2128,7 +2129,7 @@ function gRules(){return `<div class="grid ref"><div class="col"><section class=
 function gNotes(){return `<section class="box"><h2>Notes privées du MJ</h2><p class="small muted">${L.mode==="db"?"Visibles par vous seul.":"Enregistrées dans ce navigateur."}</p><textarea data-gm rows="18">${esc(L.gm)}</textarea></section>`}
 
 /* =================== RENDU GLOBAL =================== */
-function partySummary(c){const d=derive(c);if(!d||c.example)return null;const cl=CLASSES[c.classe];
+function partySummary(c){const d=derive(c);if(!d||c.example||c.gm)return null;const cl=CLASSES[c.classe];
  return{name:c.name||"Sans nom",classe:c.classe,cls:cl.n,sub:(cl.subs[c.sub]||{}).n||"",level:+c.level||1,hp:+c.hp||0,hpMax:d.hp,color:c.pcol||DOMCOL[cl.dom[0]]||"#7b4fc2",player:(typeof SRV!=="undefined"&&SRV.on&&L.me&&c.owner===L.me.id?SRV.name:"")||"",owner:c.owner||(L.me&&L.me.id)||"",updatedAt:Date.now()}}
 function renderTableBar(){const t=L.table||{},f=Math.max(0,Math.min(12,+t.fear||0)),showHp=t.hideHp!==true;
  let list;if(L.mode==="db")list=(L.party||[]).filter(m=>m&&m.name);else list=L.chars.filter(c=>!c.example).map(partySummary).filter(Boolean);
@@ -2231,6 +2232,53 @@ function bestEdit(key){catApply();const r=BESTIARY.find(x=>x[0]===key);if(!r){to
   <h4 class="edh">Capacités</h4><p class="edhint" style="margin-top:0">Deux astérisques autour d’un passage le mettent en gras : **Marquez 1 Stress**.</p><div id="ed-feats">${edFeatsHtml()}</div><button type="button" class="btn sm" onclick="edFeatAdd()">Ajouter une capacité</button>`;
  edShow("Corriger la fiche : "+b0[1],body,catHas(k))}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-edit]");if(b){e.preventDefault();catEdit(b.dataset.edit)}});
+
+
+/* ===== Multiclasse, PNJ détaillés du MJ, suppression depuis l'accueil ===== */
+function multiLvl(c){for(let l=5;l<=(+c.level||1);l++)if(((c.adv||{})[l]||[]).includes("multi"))return l;return 0}
+function multiOn(c){const m=c&&c.multi;return multiLvl(c)&&m&&CLASSES[m.classe]&&m.classe!==c.classe?m:null}
+const multiMax=c=>Math.ceil((+c.level||1)/2);
+function multiCardOk(c,x){const m=multiOn(c);return !!(m&&m.dom&&x[2]===m.dom&&x[3]<=multiMax(c))}
+function multiName(c){const m=multiOn(c);return m?CLASSES[m.classe].n:""}
+function multiDom(c){const m=multiOn(c),cl=CLASSES[c.classe];return m&&m.dom&&!(cl&&cl.dom.includes(m.dom))?[m.dom]:[]}
+function multiSc(c){const m=multiOn(c),sb=m&&CLASSES[m.classe].subs[m.sub];return(sb&&sb.sc)||""}
+function scText(c){const cl=CLASSES[c.classe],sb=cl&&cl.subs[c.sub],a=(sb&&sb.sc)||"",b=multiSc(c);return a&&b&&a!==b?a+" ou "+b:(a||b)}
+function multiFeats(c){const m=multiOn(c);if(!m)return[];const cl=CLASSES[m.classe],sb=cl.subs[m.sub],out=cl.feats.map(f=>["Multiclasse · "+cl.n,f[0],f[1]]);
+ if(sb)(sb.f||[]).forEach(f=>out.push(["Multiclasse · "+sb.n+" · Fondation",f[0],f[1]]));return out}
+function multiSet(k,v){const c=T();if(!c||!canWrite(c))return;c.multi=Object.assign({classe:"",dom:"",sub:""},c.multi);c.multi[k]=v;if(k==="classe"){c.multi.dom="";c.multi.sub=""}persist();render()}
+function multiBox(c,l){if(tier(l)<3)return "";const first=multiLvl(c);
+ if(first&&first!==l)return `<p class="warn">Niveau ${l} : le multiclassage ne se prend qu’une seule fois (déjà pris au niveau ${first}).</p>`;
+ const m=c.multi||{},cl=CLASSES[m.classe],own=(CLASSES[c.classe]||{dom:[]}).dom,opt=(v,n,sel)=>`<option value="${v}" ${sel?"selected":""}>${n}</option>`;
+ const subs=[];for(let x=2;x<=10;x++)if(tier(x)===tier(l)&&((c.adv||{})[x]||[]).includes("sub"))subs.push(x);
+ return `<div class="mcbox"><b>Multiclasse</b>
+ <label class="f">Classe supplémentaire<select onchange="multiSet('classe',this.value)"><option value="">Choisir…</option>${Object.entries(CLASSES).filter(([k])=>k!==c.classe).map(([k,v])=>opt(k,v.n,m.classe===k)).join("")}</select></label>
+ ${cl?`<label class="f">Domaine choisi<select onchange="multiSet('dom',this.value)"><option value="">Choisir…</option>${cl.dom.map(x=>opt(x,x+(own.includes(x)?" (vous l’avez déjà)":""),m.dom===x)).join("")}</select></label>
+ <label class="f">Sous-classe (carte de fondation)<select onchange="multiSet('sub',this.value)"><option value="">Choisir…</option>${Object.entries(cl.subs).map(([k,v])=>opt(k,v.n+(v.sc?" · incantation "+v.sc:""),m.sub===k)).join("")}</select></label>`:""}
+ ${cl&&m.dom&&m.sub?`<p class="okc small">Vous gagnez la capacité de classe ${cl.n}, la fondation ${cl.subs[m.sub].n} et l’accès au domaine ${m.dom} pour des cartes de niveau ${multiMax(c)} ou moins (la moitié de votre niveau, arrondie au supérieur). La capacité d’Espoir de ${cl.n} n’est pas acquise.</p>`:`<p class="warn">Choisissez la classe, le domaine et la sous-classe pour activer le multiclassage.</p>`}
+ ${subs.length?`<p class="warn">Niveau ${subs.join(", ")} : la carte de sous-classe améliorée n’est plus disponible au rang où vous multiclassez.</p>`:""}</div>`}
+
+/* ----- PNJ détaillés : personnages complets visibles du MJ seulement ----- */
+function gmCan(){return L.mode!=="db"||!!(L.me&&L.me.canEdit)}
+function gmChars(){return L.chars.filter(c=>c.gm&&!c.example)}
+function gmCharNew(){if(!gmCan())return;L.wiz={step:0,d:Object.assign(blank(),{gm:true})};L.view="wizard";L.role="joueur";saveLocal();render();window.scrollTo({top:0})}
+function gmCharToggle(el){const c=T();if(!c||!gmCan()||!canWrite(c))return;c.gm=el.checked;delete partySent[c.id];persist();
+ if(L.mode==="db"&&db){if(c.gm)db.doc(partyPath(c)).delete().catch(()=>{});else publishParty(c)}
+ render();toast(c.gm?"Fiche réservée au MJ : elle n’apparaît plus dans le groupe.":"Fiche de nouveau visible dans le groupe.")}
+function gmCharsBox(){if(!gmCan())return "";const l=gmChars();
+ return `<div class="gmcbox"><div class="flexgap" style="justify-content:space-between"><b>Fiches complètes (PNJ importants)</b><button class="btn sm" onclick="gmCharNew()">Créer avec l’assistant de personnage</button></div>
+ <p class="small muted" style="margin:4px 0 0">Un vrai personnage, avec classe, cartes et équipement, visible par vous seul. Il n’apparaît pas dans le groupe des joueurs.</p>
+ ${l.length?`<div class="flexgap" style="margin-top:8px">${l.map(c=>{const cl=CLASSES[c.classe];return `<button class="btn sm" data-open="${c.id}">${esc(c.name||"Sans nom")}${cl?" · "+cl.n:""} · niv. ${c.level}</button>`}).join("")}</div>`:""}</div>`}
+
+/* ----- Suppression d'un personnage depuis l'accueil ----- */
+let CHARDEL="";
+function charDelBtn(c){return `<button class="btn sm pcdel ${CHARDEL===c.id?"danger":""}" data-chardel="${c.id}">${CHARDEL===c.id?"Confirmer la suppression":"Supprimer"}</button>`}
+function charDelete(c){L.chars=L.chars.filter(x=>x.id!==c.id);if(L.cur===c.id)L.cur=null;
+ if(L.mode==="db"&&db){db.doc(charPath(c)).delete().catch(()=>toast("Suppression refusée."));db.doc(partyPath(c)).delete().catch(()=>{})}else saveLocal();
+ render();toast("« "+(c.name||"Sans nom")+" » supprimé.")}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-chardel]");if(!b)return;const id=b.dataset.chardel,c=L.chars.find(x=>x.id===id);if(!c||!canWrite(c))return;
+ if(CHARDEL!==id){CHARDEL=id;render();const n=[...document.querySelectorAll("[data-chardel]")].find(x=>x.dataset.chardel===id);if(n)n.focus({preventScroll:true});
+  setTimeout(()=>{if(CHARDEL===id){CHARDEL="";if(L.view==="home"&&L.role!=="mj")render()}},4000);return}
+ CHARDEL="";charDelete(c)});
 
 function render(){catApply();if(SRV.on&&SRV.login){document.getElementById("main").innerHTML=renderLogin();return}
  document.getElementById("rj").className=L.role==="joueur"?"on":"";document.getElementById("rm").className=L.role==="mj"?"on":"";
@@ -2545,5 +2593,12 @@ main.addEventListener("change",e=>{const t=e.target;if(t.dataset.admmove===undef
 .ederr{margin:10px 0 0;color:var(--hp);font-weight:600;min-height:1.2em}
 .ederr:empty{display:none}
 .edlg .cmbdlgb{position:sticky;bottom:-16px;background:var(--panel);padding:10px 0 16px;margin:8px 0 -16px;flex-wrap:wrap;border-top:1px solid var(--line)}
+</style>
+<style>
+.pcw{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pcw .pc{flex:1;width:100%}
+.pcdel{align-self:flex-end;min-height:40px}
+.mcbox{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:6px 0 10px;display:grid;gap:8px;background:var(--panel)}
+.gmcbox{border:1px dashed var(--line2);border-radius:12px;padding:10px 12px;margin-top:10px}
 </style>
 </body></html>
