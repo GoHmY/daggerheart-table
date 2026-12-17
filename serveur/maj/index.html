@@ -65,7 +65,10 @@
 .sbody{padding:10px 10px 6px;min-width:0}
 .sbody .scard-n{display:block;font-size:.92rem;line-height:1.25}
 .sst{margin-top:3px;line-height:1.35}
-.sfeat{margin:6px 0 0;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sfeat{margin:6px 0 0;color:var(--fg)}
+.sdesc{display:block;margin-top:3px;line-height:1.35}
+.sdesc.sdf{font-style:italic}
+.sstd{display:block;margin-top:4px}
 .sbuy{margin-top:auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line)}
 .sbuy .btn{width:100%;min-height:42px}
 @media(min-width:760px){.shopgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
@@ -128,7 +131,33 @@
 .cmbbarh{flex-wrap:nowrap;gap:8px}
 @media(max-width:639px){.cmbc{padding:10px 6px 6px;gap:5px}.cmbrow .btn{min-width:40px;min-height:40px}.cmbstat,.cmbtp{display:none}.cmbname{padding:0 22px 0 24px}.cmbname b{font-size:.8rem}.cmbname{min-height:1.4em}.cmbv b{font-size:1.3rem}.cmbrow.st .cmbv b{font-size:1.1rem}}
 button.cmbn{cursor:pointer;-webkit-appearance:none;appearance:none}
-.cmbn.dup{background:linear-gradient(180deg,#f27a6a,#c0392b);color:#fff}
+.cmbn.c-blanc{background:#fff;color:#16141c}
+.cmbn.c-jaune{background:#f2c230;color:#16141c}
+.cmbn.c-vert{background:#1f7a3a;color:#fff}
+.cmbn.c-noir{background:#16141c;color:#fff}
+.cmbn.c-rouge{background:#c62f2f;color:#fff}
+.cmbn.c-bleu{background:#1f5fbf;color:#fff}
+.cmbn[class*=" c-"]{border-color:#fff;box-shadow:0 0 0 2px #16141c,0 3px 8px rgba(0,0,0,.4)}
+.cmbn.dup{outline:3px dashed #e0453a;outline-offset:3px}
+.cmbn:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.cmbn.inl{position:static;flex:none;margin-right:2px}
+.cmbdlg{border:1px solid var(--line2);border-radius:16px;background:var(--panel);color:var(--fg);padding:18px;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box}
+.cmbdlg::backdrop{background:rgba(0,0,0,.6)}
+.cmbdlg h3{margin:0 0 14px;font:700 1.15rem var(--f-display)}
+.cmbnumrow{display:flex;gap:8px;align-items:center;margin-top:4px}
+.cmbnumrow input{flex:1;min-width:0;text-align:center;font-size:1.2rem;min-height:48px}
+.cmbnumrow .btn{min-width:48px;min-height:48px;font-size:1.3rem;padding:0;line-height:1}
+.cmbcols{border:0;padding:0;margin:16px 0 10px;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cmbcols legend{padding:0;margin-bottom:8px;font:600 .8rem var(--f-body);color:var(--muted)}
+.cmbsw{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border:2px solid var(--line2);border-radius:12px;cursor:pointer;font:600 .8rem var(--f-body);min-height:52px}
+.cmbsw input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.cmbsw:has(input:checked){border-color:var(--gold);background:var(--panel2)}
+.cmbsw:has(input:focus-visible){outline:3px solid var(--gold2);outline-offset:2px}
+.cmbsw .cmbn{position:static;min-width:30px;height:30px}
+.cmbsame{display:flex;gap:10px;align-items:center;margin:6px 0 4px;font-size:.9rem;min-height:44px;cursor:pointer}
+.cmbsame input{width:20px;height:20px;flex:none}
+.cmbdlgb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.cmbdlgb .btn{min-height:44px}
 </style>
 </head><body>
 <title>Compagnon de table</title>
@@ -931,15 +960,16 @@ function shopStats(e){const d=e.d;
  if(e.kind==="w")return `${esc(d.t)} &middot; ${esc(d.r)} &middot; ${esc(d.d)} ${d.dt==="mag"?"magiques":"physiques"} &middot; ${d.h===2?"deux mains":"une main"}${d.slot==="S"?" &middot; secondaire":""}`;
  if(e.kind==="a")return `Seuils ${d.major} / ${d.severe} &middot; Armure ${d.score}${d.ev?` &middot; Esquive ${d.ev>0?"+":""}${d.ev}`:""}`;
  return esc(d.note||"")}
+const shopFeat=e=>e.kind==="w"?(e.d.f||""):e.kind==="a"?(e.d.feat||""):"";
 function shopFmtS(p){p=Math.round(p);const c=Math.floor(p/100),b=Math.floor(p%100/10),h=p%10,a=[];if(c)a.push(c+" C");if(b)a.push(b+" B");if(h||!a.length)a.push(h+" P");return a.join(" ")}
-function shopCard(e,tot){const p=shopPrice(e),can=tot>=p,d=e.d,feat=e.kind==="w"?d.f:e.kind==="a"?d.feat:"",mj=!!((L.table.shop||{}).ov||{})[e.k];
+function shopCard(e,tot){const p=shopPrice(e),can=tot>=p,d=e.d,feat=shopFeat(e),mj=!!((L.table.shop||{}).ov||{})[e.k];
  return `<div class="scard"><div class="spic">${itemThumb(e.n,SHOP_CAT_IC[e.kind],120)}${e.tier?`<span class="stier">Rang ${e.tier}</span>`:""}${mj?`<span class="smj">Prix du MJ</span>`:""}</div>
- <div class="sbody"><b class="scard-n">${esc(e.n)}</b><div class="sst small muted">${shopStats(e)}</div>${feat?`<p class="sfeat small" title="${esc(feat)}">${esc(feat)}</p>`:""}</div>
+ <div class="sbody"><b class="scard-n">${esc(e.n)}</b><div class="sst small muted">${shopStats(e)}</div>${feat?`<p class="sfeat small">${esc(feat)}</p>`:""}</div>
  <div class="sbuy"><span class="price" title="${esc(shopFmt(p))}">${SHOP_COIN}<span>${shopFmtS(p)}</span></span><button class="btn sm ${can?"pri":""}" data-act="shopbuy" data-k="${esc(e.k)}" ${can?"":"disabled"}>${can?"Acheter":"Trop cher"}</button></div></div>`}
 function shopRowG(e){const t=L.table.shop||{},ov=(t.ov||{})[e.k],hid=(t.hide||{})[e.k],lock=shopLocked(e),base=shopBase(e);
- return `<div class="srow ${ov?"ov":""} ${hid||lock?"off":""}">${itemThumb(e.n,SHOP_CAT_IC[e.kind],42)}<span class="small" style="flex:1;min-width:150px"><b>${esc(e.n)}</b> ${e.tier?`<span class="chip">Rang ${e.tier}</span>`:""}${hid?` <span class="chip neg">retiré</span>`:""}${lock?` <span class="chip neg">rang bloqué</span>`:""}<br><span class="muted">Standard${(+t.mult||1)!==1?" × "+(+t.mult):""} : ${shopFmt(base)}</span> &middot; prix : <b class="sfmt">${shopFmt(ov>0?ov:base)}</b></span>
+ return `<div class="srow ${ov?"ov":""} ${hid||lock?"off":""}">${itemThumb(e.n,SHOP_CAT_IC[e.kind],42)}<span class="small" style="flex:1;min-width:150px"><b>${esc(e.n)}</b> ${e.tier?`<span class="chip">Rang ${e.tier}</span>`:""}${hid?` <span class="chip neg">retiré</span>`:""}${lock?` <span class="chip neg">rang bloqué</span>`:""}${(()=>{const st=shopStats(e),ft=shopFeat(e);return (st?`<span class="sdesc">${st}</span>`:"")+(ft?`<span class="sdesc sdf">${esc(ft)}</span>`:"")})()}<span class="sstd"><span class="muted">Standard${(+t.mult||1)!==1?" × "+(+t.mult):""} : ${shopFmt(base)}</span> &middot; prix : <b class="sfmt">${shopFmt(ov>0?ov:base)}</b></span></span>
  <label class="f sprice">Prix (poignées)<input type="number" min="0" inputmode="numeric" data-shopov="${esc(e.k)}" value="${ov>0?ov:""}" placeholder="${base}"></label>
- <button class="btn sm" data-act="shophide" data-k="${esc(e.k)}">${hid?"Remettre en vente":"Retirer"}</button></div>`}
+ <button class="btn sm" data-act="shophide" data-k="${esc(e.k)}">${hid?"Remettre en vente":"Retirer de la vente"}</button></div>`}
 function shopRes(side){const gm=side==="g",F=gm?GSHOP_F:SHOP_F,l=shopFiltered(F,gm),shown=l.slice(0,F.n),tot=gm?0:shopTot((T()||{}).gold||{});
  const body=gm?shown.map(shopRowG).join(""):`<div class="shopgrid">${shown.map(e=>shopCard(e,tot)).join("")}</div>`;
  return (shown.length?body:`<p class="small muted">Aucun article.</p>`)+(l.length>shown.length?`<div style="text-align:center;margin-top:12px"><button class="btn" data-act="shopmore" data-s="${side}">Voir plus (${l.length-shown.length})</button></div>`:"")}
@@ -971,7 +1001,7 @@ function sShop(c,d){const t=L.table.shop||{},g=c.gold||{h:0,b:0,c:0},tot=shopTot
  ${open?`<section class="box">${shopSellPct()>0?`<div class="schips mode"><button class="${SHOP_MODE==="buy"||shopSellPct()===0?"on":""}" data-act="shopmode" data-v="buy">Acheter</button><button class="${SHOP_MODE==="sell"?"on":""}" data-act="shopmode" data-v="sell">Vendre (${shopSellRows(c).length})</button></div>`:""}${SHOP_MODE==="sell"&&shopSellPct()>0?`<p class="small muted" style="margin:6px 0 0">Rachat à ${shopSellPct()} % du prix en vigueur. Deux clics pour confirmer.</p>${shopSellHtml(c)}`:`${shopChips("p")}<div id="shopres-p" style="margin-top:10px">${shopRes("p")}</div>`}</section>`:`<section class="box"><p>Le marchand a fermé boutique pour l’instant. Revenez quand le MJ la rouvrira.</p></section>`}
  ${log.length?`<section class="box"><details class="fold"><summary>Historique (${log.length})</summary>${log.map(x=>`<div class="small" style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0"><span>${x.sell?"Vendu : ":"Acheté : "}${esc(x.n)}</span><span class="muted">${x.sell?"+ ":"− "}${shopFmt(x.p)}</span></div>`).join("")}</details></section>`:""}`}
 function gShop(){const t=L.table.shop||{},nOv=Object.keys(t.ov||{}).length,nH=Object.keys(t.hide||{}).length;
- return `<section class="box"><h2>Marchand</h2><p class="small muted">Les prix standard sont une échelle indicative (en poignées), pas une table officielle. Ajustez tout : multiplicateur global, rang maximum, prix par article, articles retirés.</p>
+ return `<section class="box"><h2>Marchand</h2><p class="small muted">Les prix standard sont une échelle indicative (en poignées), pas une table officielle. Ajustez tout : multiplicateur global, rang maximum, prix par article, articles retirés.</p><p class="small muted">« Retirer de la vente » cache un article aux joueurs : ils ne peuvent plus l’acheter, mais ce qu’ils possèdent déjà reste dans leur inventaire. « Remettre en vente » le fait réapparaître.</p>
  <div class="row r3"><label class="f">Nom du marchand<input data-tp="shop.name" value="${esc(t.name||"")}" placeholder="Marchand"></label>
  <label class="f">Multiplicateur de prix<select data-tp="shop.mult" data-num data-r="all">${[.5,.75,1,1.25,1.5,2,3].map(m=>`<option value="${m}" ${(+t.mult||1)===m?"selected":""}>× ${m}</option>`).join("")}</select></label>
  <label class="f">Rachat (revente aux joueurs)<select data-tp="shop.sell" data-num data-r="all">${[0,25,40,50,60,75,100].map(v=>`<option value="${v}" ${shopSellPct()===v?"selected":""}>${v?v+" % du prix":"Pas de rachat"}</option>`).join("")}</select></label>
@@ -1668,9 +1698,15 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElement
 /* =================== COMBAT (MJ) : adversaires en jeu, tout sur un écran =================== */
 const cmbGet=id=>(L.table.adv||[]).find(a=>a.id===id);
 const cmbNum=(a,i)=>(+a.num>0?Math.floor(+a.num):i+1);
+const CMB_COLS=[["","Aucune"],["blanc","Blanc"],["jaune","Jaune"],["vert","Vert"],["noir","Noir"],["rouge","Rouge"],["bleu","Bleu"]];
+const cmbCol=a=>CMB_COLS.some(x=>x[0]===a.col)?a.col:"";
+const cmbColName=c=>(CMB_COLS.find(x=>x[0]===c)||["",""])[1];
+const cmbBase=a=>String(a.name||"Adversaire").replace(/\s+\d+$/,"");
+function cmbBadge(a,i,cls){const n=cmbNum(a,i),c=cmbCol(a),dup=cmbDup(a.id);return `<button type="button" class="cmbn${c?" c-"+c:""}${dup?" dup":""}${cls?" "+cls:""}" onclick="cmbPion('${a.id}')" aria-label="Pion de ${esc(cmbBase(a))} : numéro ${n}${c?", "+cmbColName(c).toLowerCase():", sans couleur"}${dup?", en double":""}. Modifier le pion">${n}</button>`}
+function cmbBadgeAt(i){cmbFix();const a=(L.table.adv||[])[i];return a?cmbBadge(a,i,"inl"):""}
 const cmbSign=n=>(+n>=0?"+":"")+(+n||0);
 function cmbCard(a,n){const hpm=Math.max(1,+a.hpm||1),hp=Math.min(hpm,Math.max(0,+a.hp||0)),rem=hpm-hp,stm=Math.max(0,+a.stm||0),st=Math.min(stm,Math.max(0,+a.st||0)),dead=rem<=0,nm=String(a.name||"Adversaire").replace(/\s+\d+$/,""),pc=Math.round(100*rem/hpm),r=advRow(a),tp=(ADVTYPES[a.type]||[a.type])[0];
- return `<div class="cmbc${dead?" dead":""}" data-id="${a.id}"><button class="cmbn${cmbDup(a.id)?" dup":""}" onclick="cmbSetNum('${a.id}')" aria-label="Changer le numéro de ${esc(nm)}, actuellement ${n}">${n}</button>
+ return `<div class="cmbc${dead?" dead":""}" data-id="${a.id}">${cmbBadge(a,n-1)}
  <div class="cmbname" role="button" tabindex="0" onclick="cmbOpen('${a.id}')" onkeydown="if(event.key==='Enter'){cmbOpen('${a.id}')}"><b>${esc(nm)}</b><span class="small muted cmbtp">${esc(tp)}${r?" · Rang "+r[2]:""}</span></div>
  <div class="cmbrow"><button class="btn" onclick="cmbHp('${a.id}',1)" aria-label="Infliger 1 dégât à ${esc(nm)} ${n}">−</button><div class="cmbv"><span class="small muted">${dead?"Vaincu":`<i class="ico hp"></i>PV`}</span><b>${rem}<i>/${hpm}</i></b></div><button class="btn" onclick="cmbHp('${a.id}',-1)" aria-label="Soigner 1 PV de ${esc(nm)} ${n}">+</button></div>
  <div class="cmbbar"><i style="width:${pc}%;background:${pc>50?"var(--ok,#5fbf8a)":pc>25?"var(--gold2)":"var(--hp,#e0654f)"}"></i></div>
@@ -1679,10 +1715,24 @@ function cmbCard(a,n){const hpm=Math.max(1,+a.hpm||1),hp=Math.min(hpm,Math.max(0
  <button class="cmbx" onclick="cmbDel('${a.id}',this)" aria-label="Retirer ${esc(nm)} ${n}">✕</button></div>`}
 function cmbFix(){const l=L.table.adv||[];let ch=false;const used=new Set(l.filter(a=>+a.num>0).map(a=>Math.floor(+a.num)));l.forEach(a=>{if(!(+a.num>0)){let n=1;while(used.has(n))n++;a.num=n;used.add(n);ch=true}});if(ch)saveTable()}
 function cmbGridHtml(){cmbFix();const l=L.table.adv||[];return l.length?l.map((a,i)=>cmbCard(a,cmbNum(a,i))).join(""):`<p class="small muted" style="grid-column:1/-1">Aucun adversaire en jeu. Touchez Ajouter pour choisir des monstres du bestiaire, ils apparaissent ici avec leur numéro.</p>`}
-function cmbSummary(){const l=L.table.adv||[],d=l.filter(a=>(+a.hp||0)>=Math.max(1,+a.hpm||1)).length;return l.length?`${l.length} adversaire${l.length>1?"s":""}${d?", "+d+" vaincu"+(d>1?"s":""):""}. Touchez un nom pour ouvrir sa fiche.`:""}
-function cmbDup(id){const l=L.table.adv||[],i=l.findIndex(a=>a.id===id);if(i<0)return false;const n=cmbNum(l[i],i);return l.some((b,j)=>j!==i&&cmbNum(b,j)===n)}
-function cmbSetNum(id){const l=L.table.adv||[],i=l.findIndex(a=>a.id===id);if(i<0)return;const v=prompt("Numéro de repérage (1 à 99) pour "+(l[i].name||"ce monstre")+" :",String(cmbNum(l[i],i)));if(v===null)return;const n=Math.floor(+String(v).trim());if(!(n>=1&&n<=99)){toast("Entrez un nombre de 1 à 99.");return}l[i].num=n;saveTable();cmbRefresh();if(cmbDup(id))toast("Attention : ce numéro est déjà utilisé.")}
-function cmbRenum(){const l=L.table.adv||[];l.forEach((a,i)=>{a.num=i+1});saveTable();cmbRefresh();toast("Numéros remis de 1 à "+l.length+".")}
+function cmbSummary(){const l=L.table.adv||[],d=l.filter(a=>(+a.hp||0)>=Math.max(1,+a.hpm||1)).length;return l.length?`${l.length} adversaire${l.length>1?"s":""}${d?", "+d+" vaincu"+(d>1?"s":""):""}. Touchez un nom pour ouvrir sa fiche, la pastille pour choisir le numéro et la couleur du pion.`:""}
+function cmbDup(id){const l=L.table.adv||[],i=l.findIndex(a=>a.id===id);if(i<0)return false;const n=cmbNum(l[i],i);return l.some((b,j)=>j!==i&&cmbNum(b,j)===n&&cmbCol(b)===cmbCol(l[i]))}
+function cmbPion(id){const l=L.table.adv||[],i=l.findIndex(a=>a.id===id);if(i<0)return;const a=l[i],base=cmbBase(a),same=l.filter(b=>b!==a&&cmbBase(b)===base).length;
+ let d=document.getElementById("cmbdlg");if(!d){d=document.createElement("dialog");d.id="cmbdlg";d.className="cmbdlg";d.setAttribute("aria-labelledby","cmbdlgt");document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d)d.close()})}
+ d.innerHTML=`<form method="dialog" onsubmit="event.preventDefault();cmbPionSave()"><h3 id="cmbdlgt">Pion de ${esc(a.name||"Adversaire")}</h3>
+ <label class="f" for="cmbpn">Numéro (1 à 99)</label><div class="cmbnumrow"><button type="button" class="btn" onclick="cmbPionStep(-1)" aria-label="Numéro précédent">−</button><input id="cmbpn" type="number" inputmode="numeric" min="1" max="99" value="${cmbNum(a,i)}"><button type="button" class="btn" onclick="cmbPionStep(1)" aria-label="Numéro suivant">+</button></div>
+ <fieldset class="cmbcols"><legend>Couleur du pion</legend>${CMB_COLS.map(([k,n])=>`<label class="cmbsw"><input type="radio" name="cmbcol" value="${k}"${cmbCol(a)===k?" checked":""}><span class="cmbn${k?" c-"+k:""}" aria-hidden="true"></span><span>${n}</span></label>`).join("")}</fieldset>
+ ${same?`<label class="cmbsame"><input type="checkbox" id="cmbpall"><span>Même couleur pour les ${same+1} « ${esc(base)} »</span></label>`:""}
+ <div class="cmbdlgb"><button type="button" class="btn" onclick="document.getElementById('cmbdlg').close()">Annuler</button><button type="submit" class="btn pri">Valider</button></div></form>`;
+ d.dataset.id=id;if(d.open)d.close();d.showModal()}
+function cmbPionStep(k){const e=document.getElementById("cmbpn");if(!e)return;e.value=Math.max(1,Math.min(99,(Math.floor(+e.value)||1)+k))}
+function cmbPionSave(){const d=document.getElementById("cmbdlg");if(!d)return;const l=L.table.adv||[],a=l.find(x=>x.id===d.dataset.id);if(!a){d.close();return}
+ const n=Math.floor(+String(document.getElementById("cmbpn").value).trim());if(!(n>=1&&n<=99)){toast("Entrez un numéro de 1 à 99.");return}
+ const r=d.querySelector('input[name="cmbcol"]:checked'),c=r?r.value:"",all=document.getElementById("cmbpall");
+ a.num=n;a.col=c;if(all&&all.checked){const base=cmbBase(a);l.forEach(b=>{if(cmbBase(b)===base)b.col=c})}
+ saveTable();d.close();if(document.getElementById("cmbgrid"))cmbRefresh();else render();
+ if(cmbDup(a.id))toast("Attention : un autre pion a le même numéro"+(c?" et la même couleur.":"."))}
+function cmbRenum(){const l=L.table.adv||[];l.forEach((a,i)=>{a.num=i+1});saveTable();cmbRefresh();toast("Numéros remis de 1 à "+l.length+". Les couleurs sont gardées.")}
 function cmbRefresh(){const g=document.getElementById("cmbgrid");if(g)g.innerHTML=cmbGridHtml();const s=document.getElementById("cmbsum");if(s)s.textContent=cmbSummary()}
 function gCombat(){return `<div style="max-width:1100px"><section class="box"><div class="pnjbar cmbbarh"><h2 style="margin:0">Combat</h2><div class="flexgap" style="flex-wrap:nowrap"><button class="btn sm pri" onclick="PNJ_SRC='mon';pnjQuick()">Ajouter</button><button class="btn sm" onclick="cmbRenum()">Renuméroter</button><button class="btn sm" onclick="cmbClean(this)">Retirer les vaincus</button></div></div><p id="cmbsum" class="small muted" style="margin:6px 0 10px">${cmbSummary()}</p><div id="cmbgrid" class="cmbgrid">${cmbGridHtml()}</div></section></div>`}
 function cmbHp(id,d){const a=cmbGet(id);if(!a)return;const m=Math.max(1,+a.hpm||1);a.hp=Math.max(0,Math.min(m,(+a.hp||0)+d));saveTable();cmbRefresh()}
@@ -1975,7 +2025,7 @@ function gEnc(){const t=L.table,base=3*(+t.pcs||4)+2+ENC_ADJ.reduce((n,[k,v])=>n
  ${gCreate()}
  <section class="box"><h2>Ajouter un adversaire libre</h2><div class="row r3"><label class="f">Nom<input id="an" placeholder="Ex. : Bandit des gorges"></label><label class="f">Type<select id="at">${optsObj(ADVTYPES,"standard",v=>v[0])}</select></label><label class="f">Rang<select id="atier">${[1,2,3,4].map(x=>`<option>${x}</option>`).join("")}</select></label><label class="f">Nombre<input id="anb" type="number" value="1" min="1" max="10"></label></div>
  <p class="small muted" style="margin-top:8px">Pour un adversaire maison : statistiques moyennes du rang, à ajuster.</p><button class="btn pri" data-act="addadv">Ajouter</button></section></div>
- <div class="col"><section class="box"><h2>Adversaires en jeu</h2>${(t.adv||[]).map((a,i)=>`<div class="item"><div class="itemhead"><input data-tp="adv.${i}.name" value="${esc(a.name)}" style="max-width:220px" aria-label="Nom"><span class="chip">${ADVTYPES[a.type]?.[0]||a.type}</span><button class="btn sm danger" data-act="deladv" data-i="${i}">✕</button></div>${(()=>{const r=advRow(a);if(!r)return"";const u=advImgUrl(r[0]),de=advDesc(r);return `${u?`<img src="${u}" alt="" loading="lazy" style="width:100%;aspect-ratio:420/158;object-fit:cover;border-radius:12px;margin:8px 0 4px;display:block">`:""}${de?`<p class="small muted" style="margin:4px 0 8px;font-style:italic">${esc(de)}</p>`:""}<details class="sbx"><summary>Fiche complète</summary>${statBlock(r)}</details>`})()}
+ <div class="col"><section class="box"><h2>Adversaires en jeu</h2>${(t.adv||[]).map((a,i)=>`<div class="item"><div class="itemhead">${cmbBadgeAt(i)}<input data-tp="adv.${i}.name" value="${esc(a.name)}" style="max-width:220px" aria-label="Nom"><span class="chip">${ADVTYPES[a.type]?.[0]||a.type}</span><button class="btn sm danger" data-act="deladv" data-i="${i}">✕</button></div>${(()=>{const r=advRow(a);if(!r)return"";const u=advImgUrl(r[0]),de=advDesc(r);return `${u?`<img src="${u}" alt="" loading="lazy" style="width:100%;aspect-ratio:420/158;object-fit:cover;border-radius:12px;margin:8px 0 4px;display:block">`:""}${de?`<p class="small muted" style="margin:4px 0 8px;font-style:italic">${esc(de)}</p>`:""}<details class="sbx"><summary>Fiche complète</summary>${statBlock(r)}</details>`})()}
   <div class="row r3">${["diff:Difficulté","maj:Majeurs","sev:Graves","atk:Attaque"].map(s=>{const[k,n]=s.split(":");return `<label class="f">${n}<input type="number" data-tp="adv.${i}.${k}" data-num value="${a[k]}"></label>`}).join("")}<label class="f">Dégâts<input data-tp="adv.${i}.dmg" value="${esc(a.dmg)}"></label></div>
   <div class="track"><span class="lab" style="color:var(--hp)">PV</span><div class="slots">${Array.from({length:a.hpm},(_,j)=>`<button class="slot ${j<a.hpm-a.hp?"on":""}" style="--c:var(--hp)" data-advs="${i}|hp" data-i="${j}" aria-label="PV ${j+1}"></button>`).join("")}</div><span class="cnt">${a.hpm-a.hp}/${a.hpm}</span></div>
   <div class="track"><span class="lab" style="color:var(--stress)">Stress</span><div class="slots">${Array.from({length:a.stm},(_,j)=>`<button class="slot ${j<a.st?"on":""}" style="--c:var(--stress)" data-advs="${i}|st" data-i="${j}" aria-label="Stress ${j+1}"></button>`).join("")}</div><span class="cnt">${a.st}/${a.stm}</span></div>
