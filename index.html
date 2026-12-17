@@ -32,6 +32,8 @@
 .srow.ov{box-shadow:inset 3px 0 0 var(--gold);padding-left:10px}
 .srow.scat{flex-wrap:nowrap;align-items:flex-start}
 .srow.scat .btn{flex:none;min-width:84px;min-height:40px}
+.sbtns{display:flex;flex-direction:column;gap:6px;flex:none}
+.srow [data-edit]{min-height:40px}
 .srow .btn.sm[data-act=shophide]{min-height:40px}
 .ssub{margin:14px 0 2px;font:700 .78rem var(--f-label);letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
 .ssub:first-child{margin-top:4px}
@@ -84,6 +86,9 @@
 .sbuy .btn{width:100%;min-height:42px}
 @media(min-width:760px){.shopgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
 @media(max-width:560px){.purse-tot{padding:6px 10px}.shopemb{width:40px;height:40px}.shophead h2{font-size:1.2rem}.pgrid{width:auto}}
+.sgen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sgen input,.sgen select{min-height:44px}
+@media(max-width:640px){.sgen{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style id="trait-css">.trait .ttot{font:700 1.9rem var(--f-display);color:var(--fg);line-height:1.1}.trait .tcalc{font-size:.68rem;color:var(--muted)}.trait.mk{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.trait.mk .ttot{color:var(--gold2)}.trait .tbase{font-size:.66rem;gap:6px}.trait .tbase input[type=number]{font:600 .85rem var(--f-body);width:46px;border:1px solid var(--line2);border-radius:8px;padding:3px 2px;background:var(--panel);color:var(--fg);min-height:30px}</style><style id="pnj-css">
 .pnjbar{display:flex;gap:10px;align-items:center;justify-content:space-between}
@@ -126,6 +131,9 @@
 .chip.warn{color:var(--gold2);border-color:var(--gold)}
 .pnjstate{margin-left:6px;font-size:.72rem;padding:2px 8px}
 .pnjstate:empty{display:none}
+.pnjpick{display:flex;flex-direction:column;gap:6px}
+.pnjsel{min-height:44px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--fg);padding:0 10px;font:600 .9rem var(--f-body)}
+.pnjeq textarea{min-height:0}
 </style>
 <style id="cmb-css">
 .cmbgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px;padding-top:6px}
@@ -951,18 +959,18 @@ function shopStdA(a){let p=SHOP_TA[(a.tier||1)-1]*(1+.1*((a.score||3)-3));if((a.
 function shopStdL(x){const n=x.n;if(SHOP_FIX[n]!=null)return SHOP_FIX[n];if(/^Recette/.test(n))return 15;
  if(x.t==="C")return /mineure/.test(n)?2:/majeure/.test(n)?25:/Potion/.test(n)?5:/Éclat arcanique/.test(n)?(/majeur/.test(n)?25:/amélioré|instable/.test(n)?12:6):/Venin|Poison|Thé de mort/.test(n)?8:6;
  return /^Relique/.test(n)?80:/^Gemme/.test(n)?40:/^Anneau/.test(n)?100:60}
-function shopCat(){const out=[],seen=new Set();
- ITEM_PRESETS.forEach(p=>{seen.add(p.name);out.push({k:"p:"+p.name,kind:p.cat==="Consommable"?"c":"i",src:"p",n:p.name,tier:0,std:shopStdL({n:p.name,t:p.cat==="Consommable"?"C":"I"}),d:p})});
- WCAT.forEach(w=>out.push({k:"w:"+w.id,kind:"w",n:w.n,tier:w.tier||1,std:shopStdW(w),d:w}));
- ACAT.forEach(a=>out.push({k:"a:"+a.k,kind:"a",n:a.n,tier:a.tier||1,std:shopStdA(a),d:a}));
- lootAll().forEach(x=>{if(seen.has(x.n))return;out.push({k:"l:"+x.en,kind:x.t==="C"?"c":"i",n:x.n,tier:0,std:shopStdL(x),d:x})});
+function shopCat(){const out=[],seen=new Set(),c0=cat0();
+ ITEM_PRESETS.forEach((p,i)=>{seen.add(p.name);seen.add(catPresetKey(i));out.push({k:"p:"+catPresetKey(i),kind:p.cat==="Consommable"?"c":"i",src:"p",n:p.name,tier:0,std:shopStdL({n:catPresetKey(i),t:p.cat==="Consommable"?"C":"I"}),d:p})});
+ WCAT.forEach(w=>out.push({k:"w:"+w.id,kind:"w",n:w.n,tier:w.tier||1,std:shopStdW(c0.w.get(w.id)||w),d:w}));
+ ACAT.forEach(a=>out.push({k:"a:"+a.k,kind:"a",n:a.n,tier:a.tier||1,std:shopStdA(c0.a.get(a.k)||a),d:a}));
+ lootAll().forEach(x=>{const x0=c0.l.get(x.en)||x;if(seen.has(x0.n))return;out.push({k:"l:"+x.en,kind:x.t==="C"?"c":"i",n:x.n,tier:0,std:shopStdL(x0),d:x})});
  return out}
 const shopT=()=>{L.table.shop=L.table.shop||{};return L.table.shop};
 function shopBase(e){const m=+((L.table.shop||{}).mult)||1;return m===1?e.std:shopNice(e.std*m)}
 function shopPrice(e){const o=((L.table.shop||{}).ov||{})[e.k];return o>0?Math.round(o):shopBase(e)}
 const shopHidden=e=>{const t=L.table.shop||{};return t.only?!t.only[e.k]:!!(t.hide||{})[e.k]};
 const shopOnSale=e=>!shopHidden(e)&&!shopLocked(e);
-function shopSetSale(k,on){const t=shopT();if(t.only){if(on)t.only[k]=1;else delete t.only[k]}else{t.hide=t.hide||{};if(on)delete t.hide[k];else t.hide[k]=1}}
+function shopSetSale(k,on){const t=shopT();SHOP_PREV=null;if(t.only){if(on)t.only[k]=1;else delete t.only[k]}else{t.hide=t.hide||{};if(on)delete t.hide[k];else t.hide[k]=1}}
 const shopLocked=e=>e.tier>0&&e.tier>(+((L.table.shop||{}).tmax)||4);
 const shopTot=g=>(+g.h||0)+10*(+g.b||0)+100*(+g.c||0);
 function shopFmt(p){p=Math.round(p);const c=Math.floor(p/100),b=Math.floor(p%100/10),h=p%10,s=[];if(c)s.push(c+" coffre"+(c>1?"s":""));if(b)s.push(b+" bourse"+(b>1?"s":""));if(h||!s.length)s.push(h+" poignée"+(h>1?"s":""));return s.join(" ")}
@@ -991,11 +999,11 @@ function shopCard(e,tot){const p=shopPrice(e),can=tot>=p,d=e.d,feat=shopFeat(e),
  <div class="sbuy"><span class="price" title="${esc(shopFmt(p))}">${SHOP_COIN}<span>${shopFmtS(p)}</span></span><button class="btn sm ${can?"pri":""}" data-act="shopbuy" data-k="${esc(e.k)}" ${can?"":"disabled"}>${can?"Acheter":"Trop cher"}</button></div></div>`}
 function shopRowInfo(e){const st=shopStats(e),ft=shopFeat(e);return (st?`<span class="sdesc">${st}</span>`:"")+(ft?`<span class="sdesc sdf">${esc(ft)}</span>`:"")}
 function shopRowG(e,mode){const t=L.table.shop||{},ov=(t.ov||{})[e.k],hid=shopHidden(e),lock=shopLocked(e),base=shopBase(e),tier=e.tier?`<span class="chip">Rang ${e.tier}</span>`:"";
- if(mode==="sale")return `<div class="srow ${ov?"ov":""}">${itemThumb(e.n,SHOP_CAT_IC[e.kind],42)}<span class="small" style="flex:1;min-width:150px"><b>${esc(e.n)}</b> ${tier}${shopRowInfo(e)}<span class="sstd"><span class="muted">Standard${(+t.mult||1)!==1?" × "+(+t.mult):""} : ${shopFmt(base)}</span> &middot; prix : <b class="sfmt" data-k="${esc(e.k)}">${shopFmt(ov>0?ov:base)}</b></span></span>
+ if(mode==="sale")return `<div class="srow ${ov?"ov":""}">${itemThumb(e.n,SHOP_CAT_IC[e.kind],42)}<span class="small" style="flex:1;min-width:150px"><b>${esc(e.n)}</b> ${tier}${catChip(e.k)}${shopRowInfo(e)}<span class="sstd"><span class="muted">Standard${(+t.mult||1)!==1?" × "+(+t.mult):""} : ${shopFmt(base)}</span> &middot; prix : <b class="sfmt" data-k="${esc(e.k)}">${shopFmt(ov>0?ov:base)}</b></span></span>
  <label class="f sprice">Prix (poignées)<input type="number" min="0" inputmode="numeric" data-shopov="${esc(e.k)}" value="${ov>0?ov:""}" placeholder="${base}"></label>
- <button class="btn sm" data-act="shophide" data-k="${esc(e.k)}" aria-label="Retirer ${esc(e.n)} de la vente">Retirer</button></div>`;
- return `<div class="srow scat">${itemThumb(e.n,SHOP_CAT_IC[e.kind],42)}<span class="small" style="flex:1;min-width:150px"><b>${esc(e.n)}</b> ${tier}${hid?"":` <span class="chip pos">En vente</span>`}${lock?` <span class="chip neg">rang bloqué</span>`:""}${shopRowInfo(e)}<span class="sstd">Prix : <b class="sfmt" data-k="${esc(e.k)}">${shopFmt(ov>0?ov:base)}</b></span></span>
- <button class="btn sm ${hid?"pri":""}" data-act="shophide" data-k="${esc(e.k)}" aria-label="${hid?"Ajouter":"Retirer"} ${esc(e.n)}${hid?" à la vente":" de la vente"}">${hid?"Ajouter":"Retirer"}</button></div>`}
+ <button class="btn sm" data-act="shophide" data-k="${esc(e.k)}" aria-label="Retirer ${esc(e.n)} de la vente">Retirer</button>${catBtn(e.k)}</div>`;
+ return `<div class="srow scat">${itemThumb(e.n,SHOP_CAT_IC[e.kind],42)}<span class="small" style="flex:1;min-width:150px"><b>${esc(e.n)}</b> ${tier}${hid?"":` <span class="chip pos">En vente</span>`}${lock?` <span class="chip neg">rang bloqué</span>`:""}${catChip(e.k)}${shopRowInfo(e)}<span class="sstd">Prix : <b class="sfmt" data-k="${esc(e.k)}">${shopFmt(ov>0?ov:base)}</b></span></span>
+ <span class="sbtns"><button class="btn sm ${hid?"pri":""}" data-act="shophide" data-k="${esc(e.k)}" aria-label="${hid?"Ajouter":"Retirer"} ${esc(e.n)}${hid?" à la vente":" de la vente"}">${hid?"Ajouter":"Retirer"}</button>${catBtn(e.k)}</span></div>`}
 function shopSaleList(){const o=k=>SHOP_CATS.findIndex(c=>c[0]===k);return shopCat().filter(shopOnSale).sort((a,b)=>o(a.kind)-o(b.kind)||a.tier-b.tier||shopPrice(a)-shopPrice(b)||a.n.localeCompare(b.n,"fr"))}
 function shopSaleHtml(){const l=shopSaleList(),shown=l.slice(0,GSALE_N);let last="",h="";
  shown.forEach(e=>{if(e.kind!==last){last=e.kind;h+=`<h4 class="ssub">${SHOP_CATS.find(c=>c[0]===e.kind)[1]} <span class="muted">(${l.filter(x=>x.kind===e.kind).length})</span></h4>`}h+=shopRowG(e,"sale")});
@@ -1030,6 +1038,26 @@ function sShop(c,d){const t=L.table.shop||{},g=c.gold||{h:0,b:0,c:0},tot=shopTot
  <div class="pgrid"><span><b>${+g.h||0}</b>poignées</span><span><b>${+g.b||0}</b>bourses</span><span><b>${+g.c||0}</b>coffres</span></div><p class="small muted shopleg">P = poignée, B = bourse (10 P), C = coffre (10 B).</p></section>
  ${open?`<section class="box">${shopSellPct()>0?`<div class="schips mode"><button class="${SHOP_MODE==="buy"||shopSellPct()===0?"on":""}" data-act="shopmode" data-v="buy">Acheter</button><button class="${SHOP_MODE==="sell"?"on":""}" data-act="shopmode" data-v="sell">Vendre (${shopSellRows(c).length})</button></div>`:""}${SHOP_MODE==="sell"&&shopSellPct()>0?`<p class="small muted" style="margin:6px 0 0">Rachat à ${shopSellPct()} % du prix en vigueur. Deux clics pour confirmer.</p>${shopSellHtml(c)}`:`${shopChips("p")}<div id="shopres-p" style="margin-top:10px">${shopRes("p")}</div>`}</section>`:`<section class="box"><p>Le marchand a fermé boutique pour l’instant. Revenez quand le MJ la rouvrira.</p></section>`}
  ${log.length?`<section class="box"><details class="fold"><summary>Historique (${log.length})</summary>${log.map(x=>`<div class="small" style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0"><span>${x.sell?"Vendu : ":"Acheté : "}${esc(x.n)}</span><span class="muted">${x.sell?"+ ":"− "}${shopFmt(x.p)}</span></div>`).join("")}</details></section>`:""}`}
+let SHOP_GEN={w:4,a:2,o:4,tier:0,keep:false},SHOP_PREV=null;
+function shopGenSet(k,el){if(k==="keep"){SHOP_GEN.keep=el.checked;return}const mx=k==="tier"?4:40,v=Math.max(0,Math.min(mx,Math.round(+el.value)||0));SHOP_GEN[k]=v;if(el.tagName==="INPUT")el.value=v}
+function shopShuffle(l){const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function shopGenFocus(){const b=document.getElementById("shopgenb");if(b)b.focus({preventScroll:true})}
+function shopGen(){const g=SHOP_GEN,t=shopT(),cat=shopCat(),tmax=+t.tmax||4,pl=(n,w)=>n+" "+w+(n>1?"s":"");
+ if(!(g.w+g.a+g.o)){toast("Indiquez au moins un article à tirer.");return}
+ const prev={only:t.only?clone(t.only):null,hide:clone(t.hide||{}),tmax:t.tmax},cur=g.keep?cat.filter(e=>!shopHidden(e)).map(e=>e.k):[],has=new Set(cur);
+ const okT=e=>g.tier?e.tier===g.tier:e.tier<=tmax,pool=k=>cat.filter(e=>!has.has(e.k)&&(k==="o"?(e.kind==="c"||e.kind==="i"):(e.kind===k&&okT(e))));
+ const got={w:shopShuffle(pool("w")).slice(0,g.w),a:shopShuffle(pool("a")).slice(0,g.a),o:shopShuffle(pool("o")).slice(0,g.o)},n=got.w.length+got.a.length+got.o.length;
+ if(!n){toast(g.keep?"Rien à ajouter : tout ce qui correspond est déjà en vente. Décochez « Garder » pour repartir de zéro.":"Aucun article ne correspond à ce tirage.");return}
+ const only={};cur.forEach(k=>only[k]=1);[...got.w,...got.a,...got.o].forEach(e=>only[e.k]=1);
+ t.only=only;t.hide={};if(g.tier>tmax)t.tmax=g.tier;SHOP_PREV=prev;GSALE_N=60;GSALE_OPEN=true;saveTable();render();shopGenFocus();
+ const miss=[];if(got.w.length<g.w)miss.push(pl(got.w.length,"arme")+" sur "+g.w);if(got.a.length<g.a)miss.push(pl(got.a.length,"armure")+" sur "+g.a);if(got.o.length<g.o)miss.push(pl(got.o.length,"objet")+" sur "+g.o);
+ toast((g.keep?"Ajouté à la vente : ":"Boutique tirée : ")+[pl(got.w.length,"arme"),pl(got.a.length,"armure"),pl(got.o.length,"objet")].join(", ")+"."+(miss.length?" Pas assez d’articles disponibles ("+miss.join(", ")+").":"")+(g.tier>tmax?" Rang maximum de la boutique passé à "+g.tier+".":""))}
+function shopGenUndo(){const p=SHOP_PREV,t=shopT();if(!p)return;t.only=p.only;t.hide=p.hide;t.tmax=p.tmax;SHOP_PREV=null;GSALE_N=20;GSALE_OPEN=null;saveTable();render();shopGenFocus();toast("Tirage annulé, la boutique est revenue comme avant.")}
+function shopGenBox(){const g=SHOP_GEN,num=(k,l)=>`<label class="f">${l}<input type="number" inputmode="numeric" min="0" max="40" value="${g[k]}" onfocus="this.select()" onchange="shopGenSet('${k}',this)"></label>`;
+ return `<section class="box" data-shoplist="gen"><h3 style="margin-top:0">Tirage aléatoire</h3><p class="small muted">Compose une boutique au hasard. Indiquez combien d’armes, d’armures et d’objets tirer. Le tirage remplace les articles en vente, sauf si vous cochez « Garder ». Le rang concerne les armes et les armures, les objets et potions n’en ont pas.</p>
+ <div class="sgen">${num("w","Armes")}${num("a","Armures")}${num("o","Objets et potions")}<label class="f">Rang<select onchange="shopGenSet('tier',this)"><option value="0" ${g.tier?"":"selected"}>Aléatoire</option>${[1,2,3,4].map(r=>`<option value="${r}" ${g.tier===r?"selected":""}>Rang ${r}</option>`).join("")}</select></label></div>
+ <label class="small flexgap" style="margin-top:10px"><input type="checkbox" ${g.keep?"checked":""} onchange="shopGenSet('keep',this)" style="width:auto">Garder les articles déjà en vente</label>
+ <div class="flexgap" style="margin-top:10px"><button class="btn pri" id="shopgenb" onclick="shopGen()">${SHOP_PREV?"Relancer le tirage":"Tirer la boutique"}</button>${SHOP_PREV?`<button class="btn" onclick="shopGenUndo()">Annuler le tirage</button>`:""}</div></section>`}
 function gShop(){const t=L.table.shop||{},nOv=Object.keys(t.ov||{}).length,cat=shopCat(),nS=cat.filter(shopOnSale).length,nV=cat.filter(e=>!shopHidden(e)).length;
  return `<section class="box"><h2>Marchand</h2><p class="small muted">Les prix standard sont une échelle indicative (en poignées), pas une table officielle. Ajustez tout : multiplicateur global, rang maximum, articles en vente, prix par article.</p>
  <div class="row r3"><label class="f">Nom du marchand<input data-tp="shop.name" value="${esc(t.name||"")}" placeholder="Marchand"></label>
@@ -1039,12 +1067,13 @@ function gShop(){const t=L.table.shop||{},nOv=Object.keys(t.ov||{}).length,cat=s
  <label class="f" style="margin-top:8px">Mot du marchand (affiché aux joueurs)<input data-tp="shop.talk" value="${esc(t.talk||"")}" placeholder="Ex. : Du solide, pas de l’illusion."></label>
  <label class="small flexgap" style="margin-top:10px"><input type="checkbox" data-tp="shop.open" ${t.open===false?"":"checked"} style="width:auto">Boutique ouverte aux joueurs</label>
  <div class="flexgap" style="margin-top:10px"><span class="small muted">${nS} article${nS>1?"s":""} en vente sur ${cat.length}, ${nOv} prix modifié${nOv>1?"s":""}.</span>${nOv?`<button class="btn sm" data-act="shopreset" data-k="ov">Remettre les prix standard</button>`:""}</div></section>
+ ${shopGenBox()}
  <section class="box" data-shoplist="sale"><details class="ssale"${(GSALE_OPEN==null?nS<=40:GSALE_OPEN)?" open":""}><summary onclick="GSALE_OPEN=!this.parentNode.open"><h3>Articles en vente (${nS})</h3><span class="small muted shint">Afficher la liste</span></summary><p class="small muted">Ce que les joueurs voient chez le marchand. Réglez ici le prix de chaque article.</p><div id="shopres-sale">${shopSaleHtml()}</div></details></section>
- <section class="box" data-shoplist="cat"><h3 style="margin-top:0">Catalogue complet</h3><p class="small muted">« Ajouter » met un article en vente, « Retirer » l’enlève de la boutique. Ce que les joueurs possèdent déjà reste dans leur inventaire.</p>
+ <section class="box" data-shoplist="cat"><h3 style="margin-top:0">Catalogue complet</h3><p class="small muted">« Ajouter » met un article en vente, « Retirer » l’enlève de la boutique. « Modifier » corrige son nom, ses caractéristiques ou sa description pour toute la table. Ce que les joueurs possèdent déjà reste dans leur inventaire.</p>
  <div class="flexgap" style="margin-bottom:6px">${nV?`<button class="btn sm" data-act="shopreset" data-k="none">Tout retirer</button>`:""}${nV<cat.length?`<button class="btn sm" data-act="shopreset" data-k="all">Tout mettre en vente</button>`:""}</div>
  ${shopChips("g")}<div id="shopres-g" style="margin-top:10px">${shopRes("g")}</div></section>`}
 
-const KIT=()=>["Torche","Corde (15 m)","Rations"].map(n=>({...clone(ITEM_PRESETS.find(p=>p.name===n)),id:uid()}));
+const KIT=()=>["Torche","Corde (15 m)","Rations"].map(n=>({...clone(catPreset(n)),id:uid()}));
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function itemEffects(c){return (c.items||[]).filter(it=>it.equip&&(it.mods||[]).length).flatMap(it=>it.mods.map(m=>({name:it.name,src:it.cat,val:+m.val||0,adv:+m.adv||0,tgt:m.tgt,dur:"perm",on:true,item:true})))}
 const RANGES=["Mêlée","Très courte","Courte","Longue","Très longue"];
@@ -1705,14 +1734,27 @@ function monAdd(){const bb=bestAll().find(x=>x[0]===MON_CUR);if(!bb)return;const
  for(let j=0;j<nb;j++)L.table.adv.push({id:uid(),key:bb[0],name:nb>1?bb[1]+" "+(j+1):bb[1],type:bb[3],diff:bb[4],maj:bb[5],sev:bb[6],hp:0,hpm:Math.max(1,bb[7]),st:0,stm:bb[8],atk:bb[9],dmg:bb[10],notes:bb[13].map(f=>f[0]+" ("+f[1]+") : "+String(f[2]).replace(/\*\*/g,"")).join("\n")});
  saveTable();render();toast(nb+" × "+bb[1]+" ajouté"+(nb>1?"s":"")+" à la rencontre.")}
 function monBody(){const b=bestAll().find(x=>x[0]===MON_CUR);if(!b)return `<div class="pnjm-body"><p class="muted">Monstre introuvable.</p></div>`;const l=MON_LIVE[b[0]]||{hp:0,st:0},im=advImgUrl(b[0]),cnt=(t,k,v,mx)=>`<div class="pnjcnt"><span class="small muted"><i class="ico ${k==="hp"?"hp":"st"}"></i>${t} marqués</span><div><button class="btn sm" onclick="monStat('${k}',-1)" aria-label="${t} moins">−</button><b id="monv-${k}">${v}</b><span class="muted">/ ${mx}</span><button class="btn sm" onclick="monStat('${k}',1)" aria-label="${t} plus">+</button></div></div>`;
- return `<div class="pnjm-body">${im?`<img src="${im}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;display:block">`:""}<div class="pnjstats">${cnt("PV","hp",+l.hp||0,Math.max(1,b[7]))}${cnt("Stress","st",+l.st||0,b[8])}</div>${statBlock(b)}<div class="flexgap"><label class="f" style="flex:none;width:90px">Nombre<input id="monnb" type="number" min="1" max="10" value="1"></label><button class="btn pri" style="align-self:flex-end" onclick="monAdd()">Ajouter à la rencontre</button></div><p class="small muted" style="margin:0">Les compteurs ci-dessus sont un aide-mémoire de cette fenêtre. Les adversaires ajoutés à la rencontre ont leurs propres compteurs.</p></div>`}
+ return `<div class="pnjm-body">${im?`<img src="${im}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;display:block">`:""}<div class="pnjstats">${cnt("PV","hp",+l.hp||0,Math.max(1,b[7]))}${cnt("Stress","st",+l.st||0,b[8])}</div>${statBlock(b)}<div class="flexgap"><label class="f" style="flex:none;width:90px">Nombre<input id="monnb" type="number" min="1" max="10" value="1"></label><button class="btn pri" style="align-self:flex-end" onclick="monAdd()">Ajouter à la rencontre</button>${b[14]?"":`<button type="button" class="btn" style="align-self:flex-end" data-edit="b:${esc(b[0])}">Corriger la fiche</button>`}${catHas("b:"+b[0])?`<span class="chip warn" style="align-self:center">Fiche corrigée</span>`:""}</div><p class="small muted" style="margin:0">Les compteurs ci-dessus sont un aide-mémoire de cette fenêtre. Les adversaires ajoutés à la rencontre ont leurs propres compteurs.</p></div>`}
+function pnjPickText(e){const d=e.d;
+ if(e.kind==="w")return `${d.n} · ${d.t} · ${d.r} · ${d.d} ${d.dt==="mag"?"mag.":"phy."}${d.h===2?" · deux mains":""}${d.f?" · "+d.f:""}`;
+ if(e.kind==="a")return `${d.n} · seuils ${d.major} / ${d.severe} · armure ${d.score}${d.feat?" · "+d.feat:d.ev?" · Esquive "+(d.ev>0?"+":"")+d.ev:""}`;
+ return e.n+(d.note?" : "+d.note:"")}
+function pnjPick(kind,field,label){const cat=shopCat().filter(e=>kind==="o"?(e.kind==="c"||e.kind==="i"):e.kind===kind).sort((a,b)=>a.n.localeCompare(b.n,"fr")),opt=e=>`<option value="${esc(e.k)}">${esc(e.n)}</option>`;
+ const groups=kind==="o"?[["Potions et consommables",cat.filter(e=>e.kind==="c")],["Objets",cat.filter(e=>e.kind==="i")]]:[1,2,3,4].map(t=>["Rang "+t,cat.filter(e=>e.tier===t)]);
+ return `<select class="pnjsel" aria-label="${label} dans le catalogue" onchange="pnjPickSet('${field}',this)"><option value="">${label}…</option>${groups.filter(g=>g[1].length).map(g=>`<optgroup label="${esc(g[0])} (${g[1].length})">${g[1].map(opt).join("")}</optgroup>`).join("")}</select>`}
+function pnjPickSet(field,sel){const p=pnjGet(PNJ_CUR),e=shopCat().find(x=>x.k===sel.value);sel.value="";if(!p||!e)return;const t=pnjPickText(e),cur=String(p[field]||"").trim();
+ p[field]=field==="objets"&&cur?cur+"\n"+t:t;pnjSave();const box=sel.closest(".pnjpick"),f=box&&box.querySelector("textarea,input");if(f){f.value=p[field];if(f.tagName==="TEXTAREA"){f.style.height="auto";f.style.height=f.scrollHeight+"px"}}
+ toast(e.n+(field==="objets"?" ajouté aux objets.":" choisi."))}
 function pnjFld(l,k,v,rows){const p=pnjGet(PNJ_CUR);return `<label class="f">${l}${rows?`<textarea rows="${rows}"${v?` placeholder="${esc(v)}"`:""} oninput="pnjSet('${k}',this.value);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(p[k]||"")}</textarea>`:`<input value="${esc(p[k]||"")}"${v?` placeholder="${esc(v)}"`:""} oninput="pnjSet('${k}',this.value)">`}</label>`}
 function pnjCnt(l,k,mx){const p=pnjGet(PNJ_CUR);return `<div class="pnjcnt"><span class="small muted">${l==="PV"?`<i class="ico hp"></i>`:l==="Stress"?`<i class="ico st"></i>`:""}${l}${mx?` <span id="pnjst-${k}" class="chip ${k==="hp"?"neg":"warn"} pnjstate" aria-live="polite">${pnjStateOf(p,k)}</span>`:""}</span><div><button class="btn sm" onclick="pnjStat('${k}',-1)" aria-label="${l} moins">−</button><b id="pnjv-${k}">${+p[k]||0}</b>${mx?`<span class="muted">/</span><input class="pnjmx" type="number" min="0" inputmode="numeric" value="${+p[mx]||""}" placeholder="max" onfocus="this.select()" oninput="pnjMax('${k}','${mx}',this.value)" onchange="pnjMax('${k}','${mx}',this.value,1)" aria-label="${l} maximum">`:""}<button class="btn sm" onclick="pnjStat('${k}',1)" aria-label="${l} plus">+</button></div></div>`}
 function pnjBody(){if(PNJ_VIEW==="mon")return monBody();if(PNJ_VIEW==="list")return `<div class="pnjm-body"><div class="pnjbar"><b>PNJ et monstres</b><button class="btn sm pri pnjnew" style="${PNJ_SRC==='pnj'?'':'display:none'}" onclick="pnjNew()">Nouveau PNJ</button></div>${pnjChips()}<div id="pnjlist" class="pnjgrid" style="margin-top:10px">${pnjGridHtml()}</div></div>`;
  const p=pnjGet(PNJ_CUR);if(!p)return `<div class="pnjm-body"><p class="muted">PNJ introuvable.</p></div>`;
  return `<div class="pnjm-body"><div class="pnjhero">${pnjAv(p,72)}<div style="flex:1;min-width:0"><input class="pnjname" value="${esc(p.name)}" oninput="pnjSet('name',this.value)" aria-label="Nom"><div class="schips mode" style="margin:8px 0 0">${Object.entries(PNJ_ATT).map(([k,v])=>`<button class="${p.att===k?"on":""}" onclick="pnjAtt('${k}')">${v[0]}</button>`).join("")}</div></div></div>
  <div class="pnjstats">${pnjCnt("PV","hp","hpmax")}${pnjCnt("Stress","stress","stressmax")}<div class="pnjcnt"><span class="small muted">Difficulté</span><div><input class="pnjmx" style="width:70px" type="number" min="0" inputmode="numeric" value="${esc(p.diff)}" oninput="pnjSet('diff',this.value)" aria-label="Difficulté"></div></div></div>
- <fieldset class="pnjeq"><legend>Équipement</legend><div class="pnjgrid2">${pnjFld("Arme","arme","Ex. : épée courte, d8 phy, mêlée")}${pnjFld("Armure","armure","Ex. : cuir, seuils 6 / 13")}</div>${pnjFld("Objets","objets","Ex. : potion de santé mineure, corde",2)}</fieldset>
+ <fieldset class="pnjeq"><legend>Équipement</legend><p class="small muted" style="margin:0">Choisissez dans le catalogue pour remplir d’un geste, puis ajustez le texte si besoin.</p>
+ <div class="pnjpick">${pnjPick("w","arme","Choisir une arme")}${pnjFld("Arme","arme","Ex. : épée courte, d8 phy, mêlée",2)}</div>
+ <div class="pnjpick">${pnjPick("a","armure","Choisir une armure")}${pnjFld("Armure","armure","Ex. : cuir, seuils 6 / 13",2)}</div>
+ <div class="pnjpick">${pnjPick("o","objets","Ajouter un objet ou une potion")}${pnjFld("Objets","objets","Ex. : potion de santé mineure, corde",3)}</div></fieldset>
  <div class="pnjgrid2">${pnjFld("Rôle ou métier","role")}${pnjFld("Lieu","place")}</div>
  ${pnjFld("Apparence","look","",2)}${pnjFld("Voix et manières","voice","",2)}${pnjFld("Ce qu’il veut","want","",2)}${pnjFld("Secret","secret","",2)}${pnjFld("Notes de jeu","notes","",4)}</div>`}
 function pnjDraw(fresh){const old=document.getElementById("pnjm"),keep=!!old;if(old)old.remove();const p=pnjGet(PNJ_CUR),big=pnjBigOn(),fiche=PNJ_VIEW==="fiche"&&p,mon=PNJ_VIEW==="mon";
@@ -1732,7 +1774,7 @@ function pnjStat(k,d){const p=pnjGet(PNJ_CUR);if(!p)return;p[k]=Math.max(0,(+p[k
 function pnjMax(k,mx,v,clamp){const p=pnjGet(PNJ_CUR);if(!p)return;const m=Math.max(0,Math.floor(+v)||0),old=+p[mx]||0;if(k==="hp"&&(+p.hp||0)===old)p.hp=m;p[mx]=m;if(clamp&&m>0)p[k]=Math.min(+p[k]||0,m);pnjSave();pnjStatShow(k)}
 function pnjStep(d){const l=pnjSorted();if(!l.length)return;let i=l.findIndex(p=>p.id===PNJ_CUR);i=(i+d+l.length)%l.length;PNJ_CUR=l[i].id;pnjDraw()}
 function pnjDel(b){if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer ?";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Supprimer"}},3500);return}L_PNJ.list=L_PNJ.list.filter(p=>p.id!==PNJ_CUR);pnjSave();PNJ_VIEW="list";PNJ_SRC="pnj";pnjDraw();pnjGridRefresh()}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("pnjm")){e.preventDefault();pnjClose()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("pnjm")&&!document.querySelector("dialog[open]")){e.preventDefault();pnjClose()}});
 /* =================== COMBAT (MJ) : adversaires en jeu, tout sur un écran =================== */
 const cmbGet=id=>(L.table.adv||[]).find(a=>a.id===id);
 const cmbNum=(a,i)=>(+a.num>0?Math.floor(+a.num):i+1);
@@ -2103,7 +2145,94 @@ function renderTableBar(){const t=L.table||{},f=Math.max(0,Math.min(12,+t.fear||
  <div class="party-h"><span class="tbar-l">Le groupe</span>${list.length?`<button class="btn sm" data-act="partytoggle" aria-expanded="${open}">${open?"Réduire":"Voir tout"}</button>`:""}</div>
  ${shown.length?`<div class="party ${open?"open":""}">${shown.map(card).join("")}</div>`:`<p class="small muted" style="margin:0">${L.mode==="db"?"Les personnages des autres joueurs apparaîtront ici dès qu’ils se connecteront.":"Créez des personnages pour voir le groupe ici."}</p>`}
  ${!showHp?`<p class="small muted" style="margin:0">Le MJ a masqué les PV du groupe.</p>`:""}</section>`}
-function render(){if(SRV.on&&SRV.login){document.getElementById("main").innerHTML=renderLogin();return}
+/* =================== CORRECTIONS DU MJ EN DIRECT : articles et bestiaire =================== */
+function cat0(){if(window.__cat0)return window.__cat0;const c=window.__cat0={sig:null,w:new Map(),a:new Map(),l:new Map(),p:[],b:new Map(),x:new Map(),d:new Map()};
+ WCAT.forEach(o=>c.w.set(o.id,{...o}));ACAT.forEach(o=>c.a.set(o.k,{...o}));LOOT.forEach(o=>c.l.set(o.en,{...o}));c.p=ITEM_PRESETS.map(o=>({...o}));
+ BESTIARY.forEach(r=>c.b.set(r[0],r.slice()));Object.keys(ADV_X).forEach(k=>c.x.set(k,ADV_X[k].slice()));Object.keys(ADV_DESC).forEach(k=>c.d.set(k,ADV_DESC[k]));return c}
+const catEdits=()=>(L.table&&L.table.edits)||{};
+const catHas=k=>!!catEdits()[k];
+const catOr=(v,d)=>v==null?d:v;
+function catApply(){const c=cat0(),ed=catEdits(),sig=JSON.stringify(ed);if(sig===c.sig)return;c.sig=sig;
+ const put=(o,base,e)=>{if(!base)return;Object.keys(o).forEach(k=>{if(!(k in base))delete o[k]});Object.assign(o,base,e||{})};
+ WCAT.forEach(o=>put(o,c.w.get(o.id),ed["w:"+o.id]));ACAT.forEach(o=>put(o,c.a.get(o.k),ed["a:"+o.k]));LOOT.forEach(o=>put(o,c.l.get(o.en),ed["l:"+o.en]));
+ ITEM_PRESETS.forEach((o,i)=>put(o,c.p[i],c.p[i]?ed["p:"+c.p[i].name]:null));
+ BESTIARY.forEach(r=>{const k=r[0],b0=c.b.get(k),e=ed["b:"+k];if(!b0)return;r.length=b0.length;for(let i=0;i<b0.length;i++)r[i]=b0[i];
+  if(c.x.has(k))ADV_X[k]=c.x.get(k).slice();else delete ADV_X[k];if(c.d.has(k))ADV_DESC[k]=c.d.get(k);else delete ADV_DESC[k];
+  if(!e)return;const x0=c.x.get(k)||["","",""],long0=x0[2]||c.d.get(k)||"";
+  r[1]=catOr(e.name,r[1]);r[2]=+catOr(e.tier,r[2]);r[3]=catOr(e.type,r[3]);r[4]=+catOr(e.diff,r[4]);r[5]=+catOr(e.maj,r[5]);r[6]=+catOr(e.sev,r[6]);r[7]=+catOr(e.hp,r[7]);r[8]=+catOr(e.st,r[8]);r[9]=+catOr(e.atk,r[9]);r[10]=catOr(e.dmg,r[10]);r[11]=catOr(e.rng,r[11]);r[12]=catOr(e.mot,r[12]);
+  if(Array.isArray(e.feats))r[13]=e.feats.map(f=>[String(f[0]||""),String(f[1]||"P"),String(f[2]||"")]);
+  const desc=catOr(e.desc,long0);ADV_X[k]=[catOr(e.weapon,x0[0]),catOr(e.exp,x0[1]),desc];if(desc!==long0)ADV_DESC[k]=desc})}
+const catPresetKey=i=>{const c=cat0();return (c.p[i]||ITEM_PRESETS[i]).name};
+function catPreset(n){const i=cat0().p.findIndex(o=>o.name===n);return i<0?ITEM_PRESETS.find(p=>p.name===n):ITEM_PRESETS[i]}
+function catFind(k){const kind=k[0],id=k.slice(2),c=cat0();
+ if(kind==="w")return {cur:WCAT.find(o=>o.id===id),base:c.w.get(id)};if(kind==="a")return {cur:ACAT.find(o=>o.k===id),base:c.a.get(id)};
+ if(kind==="l")return {cur:LOOT.find(o=>o.en===id),base:c.l.get(id)};if(kind==="p"){const i=c.p.findIndex(o=>o.name===id);return {cur:ITEM_PRESETS[i],base:c.p[i]}}return {}}
+const catCan=k=>{const f=catFind(k);return !!(f.cur&&f.base)};
+function catBtn(k,label){return catCan(k)?`<button type="button" class="btn sm" data-edit="${esc(k)}">${label||"Modifier"}</button>`:""}
+const catChip=k=>catHas(k)?` <span class="chip warn">Corrigé</span>`:"";
+/* --- formulaire --- */
+let ED=null;
+const edOpt=(arr,v)=>arr.map(([k,n])=>`<option value="${esc(k)}"${String(k)===String(v)?" selected":""}>${esc(n)}</option>`).join("");
+const edIn=(l,id,v,more)=>`<label class="f">${l}<input id="ed-${id}" ${more||""} value="${esc(v==null?"":v)}"></label>`;
+const edNum=(l,id,v,min,max)=>edIn(l,id,v,`type="number" inputmode="numeric" min="${min}" max="${max}" step="1"`);
+const edSel=(l,id,v,opts)=>`<label class="f">${l}<select id="ed-${id}">${edOpt(opts,v)}</select></label>`;
+const edTxt=(l,id,v,rows,hint)=>`<label class="f">${l}<textarea id="ed-${id}" rows="${rows||3}">${esc(v||"")}</textarea>${hint?`<span class="edhint">${hint}</span>`:""}</label>`;
+const edRange=(a,b,sign)=>{const o=[];for(let i=a;i<=b;i++)o.push([i,(sign&&i>0?"+":"")+i]);return o};
+const edUniq=(vals,cur)=>{const s=[...new Set(vals)];if(cur!=null&&cur!==""&&!s.includes(cur))s.push(cur);return s.map(x=>[x,x])};
+const edVal=id=>{const e=document.getElementById("ed-"+id);return e?String(e.value).trim():""};
+const edInt=(id,min,max)=>{const s=edVal(id);if(s===""||!/^-?\d+$/.test(s))return null;const n=+s;return n<min||n>max?null:n};
+function edDlg(){let d=document.getElementById("edlg");if(!d){d=document.createElement("dialog");d.id="edlg";d.className="cmbdlg edlg";d.setAttribute("aria-labelledby","edlgt");document.body.appendChild(d)}return d}
+function edShow(title,body,edited){const d=edDlg();d.innerHTML=`<form method="dialog" novalidate onsubmit="event.preventDefault();edSave()"><h3 id="edlgt">${esc(title)}</h3>
+ <p class="small muted" style="margin:0 0 10px">La correction s’applique tout de suite pour toute la table. Ce qui est déjà dans un inventaire ou déjà en jeu ne change pas.</p>
+ <div class="edbody">${body}</div><p id="ederr" class="ederr" role="alert"></p>
+ <div class="cmbdlgb">${edited?`<button type="button" class="btn danger" style="margin-right:auto" onclick="edReset(this)">Rétablir l’original</button>`:""}<button type="button" class="btn" onclick="document.getElementById('edlg').close()">Annuler</button><button type="submit" class="btn pri">Enregistrer</button></div></form>`;
+ if(d.open)d.close();d.showModal();d.scrollTop=0}
+function catEdit(k){catApply();if(k[0]==="b")return bestEdit(k.slice(2));const {cur,base}=catFind(k);if(!cur||!base){toast("Cet article ne se corrige pas ici.");return}
+ ED={k,kind:k[0]};const c=cat0();let body="";
+ if(k[0]==="w")body=`<div class="edg">${edIn("Nom","n",cur.n,'maxlength="60"')}${edSel("Rang","tier",cur.tier||1,edRange(1,4).map(x=>[x[0],"Rang "+x[0]]))}${edSel("Emplacement","slot",cur.slot||"P",[["P","Principale"],["S","Secondaire"]])}</div>
+  <div class="edg">${edSel("Trait","t",cur.t,edUniq([...c.w.values()].map(w=>w.t),cur.t))}${edSel("Portée","r",cur.r,edUniq(["Mêlée","Très courte","Courte","Longue","Très longue"],cur.r))}${edIn("Dégâts","d",cur.d,'maxlength="20" placeholder="d8+1"')}</div>
+  <div class="edg">${edSel("Type de dégâts","dt",cur.dt||"phy",[["phy","Physiques"],["mag","Magiques"]])}${edSel("Mains","h",cur.h||1,[[1,"Une main"],[2,"Deux mains"]])}</div>
+  ${edTxt("Propriété","f",cur.f,3)}<div class="edg">${edSel("Effet sur l’Esquive","ev",cur.ev||0,edRange(-3,3,1))}${edSel("Bonus d’Armure","arm",cur.arm||0,edRange(0,6,1))}</div>
+  <p class="edhint">L’effet sur l’Esquive et le bonus d’Armure sont les chiffres que la fiche du joueur applique. Gardez-les d’accord avec le texte de la propriété.</p>`;
+ else if(k[0]==="a")body=`<div class="edg">${edIn("Nom","n",cur.n,'maxlength="60"')}${edSel("Rang","tier",cur.tier||1,edRange(1,4).map(x=>[x[0],"Rang "+x[0]]))}</div>
+  <div class="edg">${edNum("Seuil majeur","major",cur.major,0,99)}${edNum("Seuil grave","severe",cur.severe,0,99)}${edNum("Score d’armure","score",cur.score,0,12)}${edSel("Effet sur l’Esquive","ev",cur.ev||0,edRange(-3,3,1))}</div>${edTxt("Propriété","feat",cur.feat,3)}`;
+ else body=`${edIn("Nom","n",k[0]==="p"?cur.name:cur.n,'maxlength="60"')}${edTxt("Description","note",cur.note,3)}`;
+ edShow("Corriger : "+(k[0]==="p"?base.name:base.n),body,catHas(k))}
+function edErr(m,id){const e=document.getElementById("ederr");if(e)e.textContent=m;const f=id&&document.getElementById("ed-"+id);if(f)f.focus();return null}
+function edRead(){const k=ED.k,kind=ED.kind,n=edVal(kind==="b"?"name":"n");if(!n)return edErr("Le nom est obligatoire.",kind==="b"?"name":"n");
+ if(kind==="w"){const d=edVal("d");if(!d)return edErr("Indiquez les dégâts, par exemple d8+1.","d");return {n,tier:+edVal("tier"),slot:edVal("slot"),t:edVal("t"),r:edVal("r"),d,dt:edVal("dt"),h:+edVal("h"),f:edVal("f"),ev:+edVal("ev"),arm:+edVal("arm")}}
+ if(kind==="a"){const major=edInt("major",0,99),severe=edInt("severe",0,99),score=edInt("score",0,12);if(major==null)return edErr("Seuil majeur : un nombre entier de 0 à 99.","major");if(severe==null)return edErr("Seuil grave : un nombre entier de 0 à 99.","severe");if(severe<major)return edErr("Le seuil grave ne peut pas être plus bas que le seuil majeur.","severe");if(score==null)return edErr("Score d’armure : un nombre entier de 0 à 12.","score");return {n,tier:+edVal("tier"),major,severe,score,ev:+edVal("ev"),feat:edVal("feat")}}
+ if(kind==="b"){const num=(id,l,min,max)=>{const v=min===0&&edVal(id)===""?0:edInt(id,min,max);if(v==null)edErr(l+" : un nombre entier de "+min+" à "+max+".",id);return v};
+  const diff=num("diff","Difficulté",1,40);if(diff==null)return null;const maj=num("maj","Seuil majeur",0,99);if(maj==null)return null;const sev=num("sev","Seuil grave",0,199);if(sev==null)return null;if(sev&&sev<maj)return edErr("Le seuil grave ne peut pas être plus bas que le seuil majeur.","sev");
+  const hp=num("hp","PV",1,30);if(hp==null)return null;const st=num("st","Stress",0,30);if(st==null)return null;const dmg=edVal("dmg");if(!dmg)return edErr("Indiquez les dégâts, par exemple 1d8+2 phys.","dmg");
+  edFeatsRead();const feats=ED.feats.filter(f=>f[0]||f[2]);const bad=feats.findIndex(f=>!f[0]||!f[2]);if(bad>=0)return edErr("Capacité "+(bad+1)+" : il manque le nom ou l’effet.");
+  return {name:n,tier:+edVal("tier"),type:edVal("type"),diff,maj,sev,hp,st,atk:+edVal("atk"),weapon:edVal("weapon"),rng:edVal("rng"),dmg,exp:edVal("exp"),mot:edVal("mot"),desc:edVal("desc"),feats}}
+ return kind==="p"?{name:n,note:edVal("note")}:{n,note:edVal("note")}}
+function edSame(o,base){return Object.keys(o).every(k=>JSON.stringify(o[k])===JSON.stringify(catOr(base[k],typeof o[k]==="number"?0:"")))}
+function edCommit(k,o,msg){L.table.edits=L.table.edits||{};if(o)L.table.edits[k]=o;else delete L.table.edits[k];saveTable();catApply();document.getElementById("edlg").close();render();if(document.getElementById("pnjm"))pnjDraw();
+ const b=[...document.querySelectorAll("[data-edit]")].find(x=>x.dataset.edit===k&&!x.closest("details:not([open])"));if(b)b.focus({preventScroll:true});toast(msg)}
+function edSave(){if(!ED)return;const o=edRead();if(!o)return;const k=ED.k;let base;
+ if(ED.kind==="b"){const c=cat0(),b0=c.b.get(k.slice(2)),x0=c.x.get(k.slice(2))||["","",""];base={name:b0[1],tier:b0[2],type:b0[3],diff:b0[4],maj:b0[5],sev:b0[6],hp:b0[7],st:b0[8],atk:b0[9],dmg:b0[10],rng:b0[11],mot:b0[12],weapon:x0[0],exp:x0[1],desc:x0[2]||c.d.get(k.slice(2))||"",feats:b0[13]}}else base=catFind(k).base;
+ if(edSame(o,base)){edCommit(k,null,"Identique à l’original : aucune correction gardée.");return}
+ edCommit(k,o,(o.n||o.name)+" : correction enregistrée.")}
+function edReset(b){if(!ED)return;if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Confirmer le retour à l’original";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Rétablir l’original"}},4000);return}edCommit(ED.k,null,"Version d’origine rétablie.")}
+/* --- bestiaire --- */
+function edFeatsHtml(){return ED.feats.map((f,i)=>`<fieldset class="edfeat"><legend>Capacité ${i+1}</legend><div class="edg"><label class="f">Nom<input data-ef="0" maxlength="80" value="${esc(f[0])}"></label><label class="f">Type<select data-ef="1">${edOpt(Object.entries(FTYPE),f[1])}</select></label></div><label class="f">Effet<textarea data-ef="2" rows="${Math.max(3,Math.min(9,Math.ceil(f[2].length/34)))}">${esc(f[2])}</textarea></label><button type="button" class="btn sm danger" onclick="edFeatDel(${i})">Supprimer la capacité ${i+1}</button></fieldset>`).join("")||`<p class="small muted" style="margin:0">Aucune capacité.</p>`}
+function edFeatsRead(){const box=document.getElementById("ed-feats");if(!box||!ED||!ED.feats)return;ED.feats=[...box.querySelectorAll(".edfeat")].map(fs=>[0,1,2].map(i=>String(fs.querySelector(`[data-ef="${i}"]`).value).trim()))}
+function edFeatsDraw(focusLast){const box=document.getElementById("ed-feats");if(!box)return;box.innerHTML=edFeatsHtml();if(focusLast){const l=box.querySelectorAll('[data-ef="0"]');if(l.length)l[l.length-1].focus()}}
+function edFeatAdd(){edFeatsRead();ED.feats.push(["","A",""]);edFeatsDraw(true)}
+function edFeatDel(i){edFeatsRead();ED.feats.splice(i,1);edFeatsDraw()}
+function bestEdit(key){catApply();const r=BESTIARY.find(x=>x[0]===key);if(!r){toast("Cette fiche se modifie dans la création de monstres.");return}const k="b:"+key,x=ADV_X[key]||["","",""],c=cat0(),b0=c.b.get(key);
+ ED={k,kind:"b",feats:r[13].map(f=>[f[0],f[1],f[2]])};
+ const body=`<div class="edg">${edIn("Nom","name",r[1],'maxlength="60"')}${edSel("Rang","tier",r[2],edRange(1,4).map(v=>[v[0],"Rang "+v[0]]))}${edSel("Type","type",r[3],Object.entries(BEST_TYPES))}</div>
+  <div class="edg">${edNum("Difficulté","diff",r[4],1,40)}${edNum("Seuil majeur","maj",r[5],0,99)}${edNum("Seuil grave","sev",r[6],0,199)}${edNum("PV","hp",r[7],1,30)}${edNum("Stress","st",r[8],0,30)}</div>
+  <div class="edg">${edSel("Attaque","atk",r[9],edRange(-6,12,1))}${edIn("Arme","weapon",x[0],'maxlength="40"')}${edSel("Portée","rng",r[11],edUniq(["Mêlée","Très courte","Courte","Longue","Très longue"],r[11]))}${edIn("Dégâts","dmg",r[10],'maxlength="30" placeholder="1d8+2 phys."')}</div>
+  ${edIn("Expérience","exp",x[1],'maxlength="80"')}${edIn("Motifs et tactiques","mot",r[12],'maxlength="160"')}${edTxt("Description","desc",x[2]||ADV_DESC[key]||"",3)}
+  <h4 class="edh">Capacités</h4><p class="edhint" style="margin-top:0">Deux astérisques autour d’un passage le mettent en gras : **Marquez 1 Stress**.</p><div id="ed-feats">${edFeatsHtml()}</div><button type="button" class="btn sm" onclick="edFeatAdd()">Ajouter une capacité</button>`;
+ edShow("Corriger la fiche : "+b0[1],body,catHas(k))}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-edit]");if(b){e.preventDefault();catEdit(b.dataset.edit)}});
+
+function render(){catApply();if(SRV.on&&SRV.login){document.getElementById("main").innerHTML=renderLogin();return}
  document.getElementById("rj").className=L.role==="joueur"?"on":"";document.getElementById("rm").className=L.role==="mj"?"on":"";
  document.getElementById("mode").textContent=L.mode==="db"?"Table partagée":(SRV.on?"Serveur":"Mode local");
  let h;if(L.role==="mj"&&L.view!=="sheet")h=renderGM();else if(L.view==="wizard"&&L.wiz)h=renderWizard();else if(L.view==="sheet")h=renderSheet();else h=renderHome();
@@ -2241,7 +2370,7 @@ document.addEventListener("click",e=>{
   case "shophide":{const e=shopCat().find(x=>x.k===b.dataset.k);if(!e)return;const li=b.closest("[data-shoplist]"),id=li?li.dataset.shoplist:"",y=b.getBoundingClientRect().top,on=shopHidden(e);shopSetSale(e.k,on);saveTable();render();
    const nb=id?[...document.querySelectorAll('[data-shoplist="'+id+'"] button[data-act="shophide"]')].find(x=>x.dataset.k===e.k):null;if(nb){window.scrollBy(0,nb.getBoundingClientRect().top-y);nb.focus({preventScroll:true})}
    toast(e.n+(on?" : ajouté à la vente.":" : retiré de la vente."));return}
-  case "shopreset":{const k=b.dataset.k;if(SHOP_ARMK!==k||Date.now()-SHOP_ARM>4000){SHOP_ARM=Date.now();SHOP_ARMK=k;b.textContent="Confirmer ?";b.classList.add("danger");return}SHOP_ARM=0;SHOP_ARMK="";const t=shopT();if(k==="ov")t.ov={};else if(k==="none"){t.only={};t.hide={}}else{t.only=null;t.hide={}}GSALE_N=20;saveTable();render();toast(k==="ov"?"Prix standard remis.":k==="none"?"Boutique vidée : ajoutez les articles à vendre.":"Tout le catalogue est en vente.");return}
+  case "shopreset":{const k=b.dataset.k;if(SHOP_ARMK!==k||Date.now()-SHOP_ARM>4000){SHOP_ARM=Date.now();SHOP_ARMK=k;b.textContent="Confirmer ?";b.classList.add("danger");return}SHOP_ARM=0;SHOP_ARMK="";SHOP_PREV=null;const t=shopT();if(k==="ov")t.ov={};else if(k==="none"){t.only={};t.hide={}}else{t.only=null;t.hide={}}GSALE_N=20;saveTable();render();toast(k==="ov"?"Prix standard remis.":k==="none"?"Boutique vidée : ajoutez les articles à vendre.":"Tout le catalogue est en vente.");return}
   case "wearA":{const it=c&&c.items[i];if(!it||!it.a)break;const old=c.armor;c.items.splice(i,1);if(old&&old.n&&old.preset!=="none")c.items.push({id:uid(),name:old.n,cat:"Armure",qty:1,a:{...old}});c.armor={...it.a};c.armorUsed=0;toast(it.a.n+" portée.");break}
   case "nophoto":c.photo="";break;
   case "randname":c.name=pick(NAMES);break;
@@ -2401,4 +2530,20 @@ main.addEventListener("change",e=>{const t=e.target;if(t.dataset.admmove===undef
 (async()=>{srvLoad();if(await srvDetect()){if(!SRV.pin){SRV.login=true;SRV.screen=SRV.name?"login":"create";render();return}try{await srvLogin("login");afterAuth()}catch(e){SRV.login=true;SRV.screen="login";if(e.code&&e.code!==401)SRV.err=e.message||"";render()}}else connect()})();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<style id="edit-css">
+.edlg{width:min(640px,calc(100vw - 24px));padding:16px}
+.edlg form{display:flex;flex-direction:column;gap:0}
+.edbody{display:flex;flex-direction:column;gap:10px}
+.edg{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.edlg input,.edlg select{min-height:44px;width:100%;box-sizing:border-box}
+.edlg textarea{resize:vertical;overflow:auto;min-height:76px;box-sizing:border-box}
+.edhint{font:500 .8rem var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted);margin:2px 0 0}
+.edh{margin:8px 0 0;font:700 .78rem var(--f-label);letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+.edfeat{border:1px solid var(--line2);border-radius:12px;padding:8px 10px 10px;margin:0 0 10px;min-width:0;display:flex;flex-direction:column;gap:8px;background:var(--panel2)}
+.edfeat legend{padding:0 6px;font:700 .72rem var(--f-label);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.edfeat .btn{align-self:flex-start;min-height:40px}
+.ederr{margin:10px 0 0;color:var(--hp);font-weight:600;min-height:1.2em}
+.ederr:empty{display:none}
+.edlg .cmbdlgb{position:sticky;bottom:-16px;background:var(--panel);padding:10px 0 16px;margin:8px 0 -16px;flex-wrap:wrap;border-top:1px solid var(--line)}
+</style>
 </body></html>
