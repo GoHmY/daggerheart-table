@@ -1526,7 +1526,7 @@ function sFiche(c,d){const cl=CLASSES[c.classe],sb=cl.subs[c.sub],a1=ANC[c.anc1]
  <section class="box"><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center"><div class="portrait">${portrait(c)}</div>
   <div style="min-width:0">${fld("Nom","name",c.name)}<p class="small muted" style="margin:6px 0 0">${cl.n}${multiName(c)?" / "+multiName(c):""} &middot; ${sb.n} &middot; ${ANC[c.anc1].n}${c.anc2&&c.anc2!==c.anc1?" / "+ANC[c.anc2].n:""} &middot; ${cm.n}<br>Niveau ${c.level} &middot; Rang ${d.tier} &middot; Incantation : <b>${scText(c)||"aucune"}</b> &middot; ${cl.dom.concat(multiDom(c)).map(x=>`<b style="color:${DOMCOL[x]}">${x}</b>`).join(" &amp; ")}</p><div class="flexgap" style="margin-top:8px"><button class="btn sm pri" data-tab="prog">${c.level<10?"Monter de niveau":"Voir la progression"}</button></div></div></div></section>
  <section class="box"><h2>Traits</h2><p class="small muted" style="margin:0 0 8px">Cocher un trait le marque et ajoute +1. Aux paliers (niveaux 5 et 8), effacez les marques : les +1 déjà gagnés restent.</p><div class="traits">${TRAITS.map(([k,n,v])=>`<div class="trait ${markedT(c,k)?"mk":""}"><b>${n}</b><span class="ttot" aria-label="${n} total">${sign(d.tr[k])}</span><span class="tcalc">base ${sign(+(c.traits[k].v??0))}${tupCount(c,k)?` + ${tupCount(c,k)} bonus`:""}${d.tr[k]!==+(c.traits[k].v??0)+tupCount(c,k)?` &middot; effets ${sign(d.tr[k]-(+(c.traits[k].v??0))-tupCount(c,k))}`:""}</span><label class="tbase">Base<input type="number" min="-3" max="8" data-p="traits.${k}.v" data-num data-r="all" value="${c.traits[k].v??0}" aria-label="Base ${n}"></label><span class="verbs">${v}</span><button type="button" class="btn sm troll" data-act="quickroll" data-k="${k}">Lancer</button><label><input type="checkbox" data-tm="${k}" ${markedT(c,k)?"checked":""} ${tupMarked(c,k)?"disabled":""}>marqué (+1)</label></div>`).join("")}</div><div class="flexgap" style="margin-top:10px"><button type="button" id="trrst" class="btn sm ${trArmed()?"danger":""}" onclick="traitsReset()">${trArmed()?"Confirmer la réinitialisation":"Réinitialiser les traits"}</button><span class="small muted">${c.traits0?"Retour aux valeurs de création":"Retour à la répartition conseillée de la classe"}, marques et +1 cochés sur la fiche effacés. Les +1 choisis dans l’onglet Progression restent.</span></div>${TRAITS.some(([k])=>c.traits[k].m)?`<div class="flexgap" style="margin-top:10px"><button class="btn sm" data-act="trclear">Effacer toutes les marques (garde les +1)</button></div>`:""}</section>
- <section class="box"><h2>Défense</h2><div class="stats"><div class="stat"><small>Esquive</small><strong>${d.ev}</strong></div><div class="stat"><small>Armure</small><strong>${d.armor}</strong></div><div class="stat"><small>Compétence</small><strong>${d.prof}</strong></div><div class="stat"><small>Niveau</small><strong>${c.level}</strong></div></div>
+ <section class="box"><h2>Défense</h2><div class="stats"><div class="stat"><small>Esquive</small><strong>${d.ev}</strong>${brkHtml(evBreak(c),d.ev)}</div><div class="stat"><small>Armure</small><strong>${d.armor}</strong>${brkHtml(armBreak(c,d),d.armor)}</div><div class="stat"><small>Compétence</small><strong>${d.prof}</strong></div><div class="stat"><small>Niveau</small><strong>${c.level}</strong></div></div>
   <h3>Seuils de dégâts</h3><div class="thresh"><span class="seg">Mineurs &middot; 1 PV</span><span class="num">${d.major}</span><span class="seg">Majeurs &middot; 2 PV</span><span class="num">${d.severe}</span><span class="seg">Graves &middot; 3 PV</span></div>
   ${gearSummary(c,d)}  </section></div><div class="col">
  <section class="box"><h2>Ressources</h2>
@@ -1598,7 +1598,7 @@ function sRecap(c,d){const cl=CLASSES[c.classe],sb=cl.subs[c.sub],eq=effTraits(c
  <h3>Dégâts</h3>${[c.prim,c.sec].filter(Boolean).map(w=>`<p><b>${esc(w.n)}</b> : <b style="font:700 1.15rem var(--f-display)">${d.prof}${w.d}${dmgE?" "+sign(dmgE):""}</b> ${w.dt}${c.classe==="guerrier"&&w.dt==="phy"?` <span class="small muted">+${c.level} (Entraînement au combat)</span>`:""}</p>`).join("")||`<p class="small muted">Aucune arme.</p>`}
  <h3>Expériences (1 Espoir chacune)</h3><p>${c.exps.filter(e=>e.name).map(e=>`<span class="chip">${esc(e.name)} +${e.v}</span>`).join(" ")||`<span class="small muted">Aucune.</span>`} &nbsp;<span class="small">Espoir actuel : <b>${c.hope}</b></span></p>
  </section>
- <section class="box"><h2>Défense</h2><div class="stats"><div class="stat"><small>Esquive</small><strong>${d.ev}</strong></div><div class="stat"><small>Armure</small><strong>${d.armor}</strong></div><div class="stat"><small>Majeurs dès</small><strong>${d.major}</strong></div><div class="stat"><small>Graves dès</small><strong>${d.severe}</strong></div></div>
+ <section class="box"><h2>Défense</h2><div class="stats"><div class="stat"><small>Esquive</small><strong>${d.ev}</strong>${brkHtml(evBreak(c),d.ev)}</div><div class="stat"><small>Armure</small><strong>${d.armor}</strong>${brkHtml(armBreak(c,d),d.armor)}</div><div class="stat"><small>Majeurs dès</small><strong>${d.major}</strong></div><div class="stat"><small>Graves dès</small><strong>${d.severe}</strong></div></div>
  <p class="small" style="margin-top:8px">Esquive : ${evParts.map(([a,b])=>`${a} ${a==="Classe"?b:sign(b)}`).join(", ")}.</p></section>
  <section class="box"><h2>À ne pas oublier</h2>
   <div class="feat hope"><b>${cl.hope[0]}</b><p>${cl.hope[1]}</p></div>
@@ -2321,7 +2321,7 @@ function gearDoll(c,d){const rows=gearRows(c,d),sel=Math.min(GEAR_SEL,rows.lengt
  const objs=by("obj");
  return `<div class="gmmo"><div class="gdoll"><div class="gcol">${sl(by("prim"))}${sl(by("sec"))}</div>
  <div class="gfig"><div class="gport">${portrait(c)}</div><b>${esc(c.name||"Sans nom")}</b><span>${CLASSES[c.classe]?CLASSES[c.classe].n:""} · niveau ${c.level}</span>
- <div class="gdef"><span><small>Esquive</small>${d.ev}</span><span><small>Armure</small>${d.armor}</span><span><small>Seuils</small>${d.major}/${d.severe}</span></div></div>
+ <div class="gdef"><span><small>Esquive</small>${d.ev}${brkHtml(evBreak(c),d.ev)}</span><span><small>Armure</small>${d.armor}${brkHtml(armBreak(c,d),d.armor)}</span><span><small>Seuils</small>${d.major}/${d.severe}</span></div></div>
  <div class="gcol">${sl(by("armure"))}${objs.length?sl(objs.slice(0,1)):`<span class="gslot empty r0 ghost"><span class="gsi"></span><span class="gsl">Objet porté</span></span>`}</div></div>
  ${objs.length>1?`<div class="gbag">${sl(objs.slice(1))}</div>`:""}${gearTip(rows[sel])}</div>`}
 function gearPick(i){GEAR_SEL=i;const dl=document.getElementById("geardlg");if(dl&&dl.open){gearFill();const b=dl.querySelector(".gslot.on");if(b)b.focus({preventScroll:true})}else{render();const b=document.querySelector("#main .gslot.on");if(b)b.focus({preventScroll:true})}}
@@ -2405,6 +2405,12 @@ const gTxt=o=>o?(o.f!==undefined?o.f:o.feat):"";
 function gEv(o){return o?((+o.ev||0)||gearParse(gTxt(o)).ev):0}
 function gArm(o){return o?((+o.arm||0)||gearParse(gTxt(o)).arm):0}
 function gTrm(o){if(!o)return{};const t=o.trm||{};return Object.values(t).some(v=>+v)?t:gearParse(gTxt(o)).trm}
+
+/* Détail visible des totaux : base puis chaque modification */
+function evBreak(c){const cl=CLASSES[c.classe];return [["classe",cl?cl.ev:0],["armure",gEv(c.armor)],["armes",gEv(c.prim)+gEv(c.sec)],["niveaux",advCount(c,"evasion")],["ascendance",c.anc2==="simiah"?1:0],["divers",+c.extraEv||0],["effets",effs(c,["evasion"]).val]]}
+function armBreak(c,d){const w=gArm(c.prim)+gArm(c.sec),p=c.armor&&c.armor.preset!=="none"?gArm(c.armor):0,e=effs(c,["armor"]).val;return [["armure",d.armor-w-p-e],["armes",w],["propriété",p],["effets",e]]}
+function brkHtml(parts,total){const mods=parts.slice(1).filter(x=>x[1]);if(!mods.length)return "";
+ return `<span class="sbrk" aria-label="Détail : ${parts[0][1]} de base, ${mods.map(x=>sign(x[1])+" "+x[0]).join(", ")}, total ${total}"><span class="sb0">${parts[0][1]}</span>${mods.map(x=>` <span class="${x[1]<0?"sbn":"sbp"}">${sign(x[1])}<small>${x[0]}</small></span>`).join("")}</span>`}
 
 function render(){(L.chars||[]).forEach(gearFixChar);catApply();if(SRV.on&&SRV.login){document.getElementById("main").innerHTML=renderLogin();return}
  document.getElementById("rj").className=L.role==="joueur"?"on":"";document.getElementById("rm").className=L.role==="mj"?"on":"";
@@ -2769,8 +2775,8 @@ section.box.gmmobox h2{color:#e8c66a}
 .gport{width:min(120px,100%);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid #6b5a2e;box-shadow:0 0 22px rgba(232,198,106,.25)}
 .gport>*{width:100%;height:100%;object-fit:cover}
 .gdef{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center}
-.gdef span{background:#0e0b16;border:1px solid #2f2944;border-radius:8px;padding:3px 8px;font-weight:700;color:#f3ecd9}
-.gdef small{display:block;font-size:.6rem;font-weight:600;color:#a79fb8;text-transform:uppercase;letter-spacing:.05em}
+.gdef>span{background:#0e0b16;border:1px solid #2f2944;border-radius:8px;padding:3px 8px;font-weight:700;color:#f3ecd9}
+.gdef>span>small{display:block;font-size:.6rem;font-weight:600;color:#a79fb8;text-transform:uppercase;letter-spacing:.05em}
 .gtip{margin-top:12px;padding:12px 14px;border-radius:10px;background:#0c0a13;border:1px solid var(--rc,#4a4658);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 .gtip.r1{--rc:var(--r1)}.gtip.r2{--rc:var(--r2)}.gtip.r3{--rc:var(--r3)}.gtip.r4{--rc:var(--r4)}.gtip.r5{--rc:var(--r5)}
 .gtn{display:block;font:700 1.08rem var(--f-display);color:var(--rc,#cfc8b8)}
@@ -2826,5 +2832,9 @@ dialog.geardlg .btn.pri{background:#b8892a!important;color:#14111f!important;bor
 .gfiche .gsh{margin-bottom:10px}
 .gfiche .btn{background:#221d33!important;color:#ece6d8!important;border-color:#4a4658!important}
 .gfhelp{margin:10px 0 0;font-size:.82rem;color:#a79fb8}
+.gdef .sbrk{font-weight:600;margin-top:2px}
+.gdef .sbrk small{display:inline;font-size:.6rem;text-transform:none;letter-spacing:0;font-weight:500;color:inherit;margin-left:2px}
+.gdef .sb0{color:#a79fb8}
 </style>
+<style>.sbrk{display:block;margin-top:4px;font-size:.8rem;line-height:1.35;font-weight:600}.sb0{opacity:.8}.sbp{color:var(--ok);white-space:nowrap}.sbn{color:var(--hp);white-space:nowrap}.sbrk small{display:inline;font-size:.68rem;font-weight:500;margin-left:2px;text-transform:none;letter-spacing:0;color:inherit;opacity:.85}.gdef .sbrk{font-size:.68rem}.gdef .sbp{color:#3fd65a}.gdef .sbn{color:#ff8f8f}.gdef{width:100%}.gdef>span{max-width:100%;min-width:0;box-sizing:border-box}.gdef .sbp,.gdef .sbn{white-space:normal}.gfig{overflow:hidden}</style>
 </body></html>
