@@ -1117,7 +1117,7 @@ function itemRow(it,i,c){const isW=it.cat==="Arme"&&it.w,isA=it.cat==="Armure"&&
 function sInv(c,d){const g=c.gold,items=c.items||[];const invW=items.filter(x=>x.cat==="Arme").length;
  const groups=ITEM_CATS.map(cat=>[cat,items.map((it,i)=>[it,i]).filter(([it])=>it.cat===cat)]).filter(([,l])=>l.length);
  return `<section class="box"><h2>Inventaire</h2><div class="shopnudge"><span>Besoin d’équipement ? Armes, armures, potions et objets du jeu.</span><button class="btn sm pri" data-tab="marchand">Aller au Marchand</button></div><p class="small muted">Les objets portés appliquent leurs bonus et malus partout (jets, défense, dégâts). Les consommables s’utilisent d’un clic.${invW>2?` <span class="warn">Règle : 2 armes au plus en plus de celles en main (vous en avez ${invW}).</span>`:""}</p>
- ${groups.map(([cat,l])=>`<h3>${cat}${cat==="Relique"?" (une seule active)":""}</h3>${l.map(([it,i])=>itemRow(it,i,c)).join("")}`).join("")||`<p class="small muted">Inventaire vide.</p>`}</section>
+ ${bagHtml(c)}</section>
  <section class="box"><h2>Ajouter un objet</h2><h3>Modèles</h3><div class="flexgap">${ITEM_PRESETS.map((p,i)=>`<button class="btn sm" data-act="itempreset" data-i="${i}">${esc(p.name)}</button>`).join("")}</div>${lootPicker()}
  <h3>Objet personnalisé</h3><div class="row r3"><label class="f">Nom<input id="it-n" placeholder="Ex. : Cape d’ombre"></label><label class="f">Catégorie<select id="it-c">${ITEM_CATS.filter(x=>x!=="Arme"&&x!=="Armure").map(x=>`<option>${x}</option>`).join("")}</select></label><label class="f">Quantité<input id="it-q" type="number" value="1" min="1"></label>
  <label class="f">Bonus ou malus<input id="it-v" type="number" value="0"></label><label class="f">Avantage<select id="it-a"><option value="0">Aucun</option><option value="1">Avantage</option><option value="-1">Désavantage</option></select></label><label class="f">Sur<select id="it-t">${Object.entries(EFF_TGT).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label></div>
@@ -1516,7 +1516,7 @@ function bottomNav(){const more=["recap","equip","marchand","prog","histoire"].i
 
 function renderSheet(){const c=T();if(!c){L.view="home";return renderHome()}
  const d=derive(c);const ro=!canWrite(c);
- const tab={fiche:sFiche,recap:sRecap,jets:sJets,cartes:sCartes,equip:(c,d)=>equipEditor(c),inv:(c,d)=>sInv(c,d),marchand:(c,d)=>sShop(c,d),prog:sProg,histoire:sHist}[L.tab]||sFiche;
+ const tab={fiche:sFiche,recap:sRecap,jets:sJets,cartes:sCartes,equip:(c,d)=>gearTab(c,d)+equipEditor(c),inv:(c,d)=>sInv(c,d),marchand:(c,d)=>sShop(c,d),prog:sProg,histoire:sHist}[L.tab]||sFiche;
  return `<div class="sheetlay"><nav class="tabs"><button data-act="home">← Retour</button>${STABS.map(([k,n])=>`<button class="${L.tab===k?"on":""}" data-tab="${k}">${n}</button>`).join("")}<button data-act="pdf" title="Télécharger la fiche complète en PDF, à jour">Fiche PDF</button></nav><div class="sheetmain">${vitBar(c,d)}
  ${ro?`<div class="note fear" style="margin-bottom:12px">Lecture seule : ce personnage appartient à un autre joueur.</div>`:""}
  <fieldset ${ro?"disabled":""}>${tab(c,d)}</fieldset></div></div>${bottomNav()}`}
@@ -1528,8 +1528,7 @@ function sFiche(c,d){const cl=CLASSES[c.classe],sb=cl.subs[c.sub],a1=ANC[c.anc1]
  <section class="box"><h2>Traits</h2><p class="small muted" style="margin:0 0 8px">Cocher un trait le marque et ajoute +1. Aux paliers (niveaux 5 et 8), effacez les marques : les +1 déjà gagnés restent.</p><div class="traits">${TRAITS.map(([k,n,v])=>`<div class="trait ${markedT(c,k)?"mk":""}"><b>${n}</b><span class="ttot" aria-label="${n} total">${sign(d.tr[k])}</span><span class="tcalc">base ${sign(+(c.traits[k].v??0))}${tupCount(c,k)?` + ${tupCount(c,k)} bonus`:""}${d.tr[k]!==+(c.traits[k].v??0)+tupCount(c,k)?` &middot; effets ${sign(d.tr[k]-(+(c.traits[k].v??0))-tupCount(c,k))}`:""}</span><label class="tbase">Base<input type="number" min="-3" max="8" data-p="traits.${k}.v" data-num data-r="all" value="${c.traits[k].v??0}" aria-label="Base ${n}"></label><span class="verbs">${v}</span><button type="button" class="btn sm troll" data-act="quickroll" data-k="${k}">Lancer</button><label><input type="checkbox" data-tm="${k}" ${markedT(c,k)?"checked":""} ${tupMarked(c,k)?"disabled":""}>marqué (+1)</label></div>`).join("")}</div><div class="flexgap" style="margin-top:10px"><button type="button" id="trrst" class="btn sm ${trArmed()?"danger":""}" onclick="traitsReset()">${trArmed()?"Confirmer la réinitialisation":"Réinitialiser les traits"}</button><span class="small muted">${c.traits0?"Retour aux valeurs de création":"Retour à la répartition conseillée de la classe"}, marques et +1 cochés sur la fiche effacés. Les +1 choisis dans l’onglet Progression restent.</span></div>${TRAITS.some(([k])=>c.traits[k].m)?`<div class="flexgap" style="margin-top:10px"><button class="btn sm" data-act="trclear">Effacer toutes les marques (garde les +1)</button></div>`:""}</section>
  <section class="box"><h2>Défense</h2><div class="stats"><div class="stat"><small>Esquive</small><strong>${d.ev}</strong></div><div class="stat"><small>Armure</small><strong>${d.armor}</strong></div><div class="stat"><small>Compétence</small><strong>${d.prof}</strong></div><div class="stat"><small>Niveau</small><strong>${c.level}</strong></div></div>
   <h3>Seuils de dégâts</h3><div class="thresh"><span class="seg">Mineurs &middot; 1 PV</span><span class="num">${d.major}</span><span class="seg">Majeurs &middot; 2 PV</span><span class="num">${d.severe}</span><span class="seg">Graves &middot; 3 PV</span></div>
-  <h3>Armes</h3>${[c.prim,c.sec].filter(Boolean).map(w=>`<p class="small"><b>${esc(w.n)}</b> &middot; ${w.t} ${sign(d.tr[TK[w.t]]??0)} &middot; ${w.r} &middot; <b>${d.prof}${w.d}</b> ${w.dt}${w.f?` &middot; <span class="muted">${esc(w.f)}</span>`:""}</p>`).join("")||`<p class="small muted">Aucune arme.</p>`}
- </section></div><div class="col">
+  ${gearSummary(c,d)}  </section></div><div class="col">
  <section class="box"><h2>Ressources</h2>
   <div class="track"><span class="lab" style="color:var(--hp)">PV</span><div class="slots">${slots("hp",d.hp,c.hp,"var(--hp)")}</div><span class="cnt">${d.hp-c.hp}/${d.hp}</span></div>
   <div class="track"><span class="lab" style="color:var(--stress)">Stress</span><div class="slots">${slots("stress",d.st,c.stress,"var(--stress)")}</div><span class="cnt">${c.stress}/${d.st}</span></div>
@@ -2286,6 +2285,73 @@ function traitsReset(){const c=T();if(!c||!canWrite(c))return;
  if(!trArmed()){TRRST=Date.now();render();const b=document.getElementById("trrst");if(b)b.focus({preventScroll:true});setTimeout(()=>{if(TRRST&&!trArmed()){TRRST=0;if(L.view==="sheet"&&L.tab==="fiche")softRender()}},4100);return}
  TRRST=0;const cl=CLASSES[c.classe],src=c.traits0||(cl&&cl.rec);TRAITS.forEach(([k])=>{c.traits[k].v=src?+src[k]||0:0;c.traits[k].m=false});c.tbonus={};persist();render();
  toast(c.traits0?"Traits revenus aux valeurs de création.":"Traits remis à la répartition conseillée"+(cl?" pour "+cl.n:"")+".")}
+
+/* ===== Récap de l'équipement porté ===== */
+function gearFeat(f){f=String(f||"").trim();if(!f)return null;const i=f.indexOf(" : ");return i>0&&i<40?[f.slice(0,i),f.slice(i+3)]:["",f]}
+function gearFeatHtml(f){const x=gearFeat(f);return x?`<p class="gfeat">${x[0]?`<span class="chip gkw">${esc(x[0])}</span> `:""}${esc(x[1])}</p>`:""}
+const GEAR_RAR=["","Commun","Peu commun","Rare","Épique"];
+function gearTier(n,kind){const l=kind==="a"?ACAT:WCAT,x=l.find(y=>y.n===n);return x?+x.tier||1:1}
+function gearRows(c,d){const rows=[],a=c.armor||{};
+ rows.push({kind:"Armure",slot:"armure",empty:!a.n||a.preset==="none",tier:gearTier(a.n,"a"),sub:"Armure",cat:"Armure",n:a.n||"Sans armure",stats:[["Seuils",d.major+" / "+d.severe],["Score d’armure",d.armor],["Esquive",(+a.ev||0)?sign(+a.ev):"pas de malus"]],feat:a.feat});
+ [["prim","Arme principale"],["sec","Arme secondaire"]].forEach(([k,lab])=>{const w=c[k];if(!w){rows.push({kind:lab,slot:k,empty:true,cat:"Arme",n:"Emplacement vide",stats:[],feat:""});return}
+  rows.push({kind:lab,slot:k,tier:+w.tier||gearTier(w.n,"w"),sub:(w.h===2?"Deux mains":"Une main")+" · "+(w.dt==="mag"?"Magique":"Physique"),cat:"Arme",n:w.n,stats:[["Jet",w.t+" "+sign(d.tr[TK[w.t]]??0)],["Portée",w.r],["Dégâts",d.prof+w.d+" "+(w.dt==="mag"?"magiques":"physiques")],["Mains",w.h===2?"deux":"une"]],feat:w.f})});
+ (c.items||[]).filter(it=>it.equip).forEach(it=>rows.push({kind:it.cat==="Relique"?"Relique":"Objet porté",slot:"obj",tier:it.cat==="Relique"?5:1,sub:it.cat,cat:it.cat,n:it.name,stats:(it.mods||[]).map(m=>[EFF_TGT[m.tgt]||m.tgt,effLabel(m)]),feat:it.note}));
+ return rows}
+function gearCards(c,d){return gearRows(c,d).map(r=>`<div class="gcard"><div class="gtop">${itemThumb(r.n,r.cat,44)}<div style="min-width:0"><span class="gkind">${r.kind}</span><b>${esc(r.n)}</b></div></div>
+ ${r.stats.length?`<div class="gstats">${r.stats.map(s=>`<span><small>${s[0]}</small>${esc(String(s[1]))}</span>`).join("")}</div>`:""}${gearFeatHtml(r.feat)}</div>`).join("")}
+function gearSummary(c,d){const rows=gearRows(c,d);
+ return `<button type="button" class="gearsum" onclick="gearOpen()" aria-haspopup="dialog"><span class="gsh"><b>Équipement porté</b><span class="small">Voir le récap</span></span>
+ ${rows.map(r=>{const f=gearFeat(r.feat);return `<span class="gline"><span class="gkind">${r.kind}</span><b>${esc(r.n)}</b>${r.cat==="Arme"||r.cat==="Armure"?`<span class="gst">${r.stats.map(s=>s[0]+" "+esc(String(s[1]))).join(" · ")}</span>`:""}${f?`<span class="gfx">${f[0]?`<span class="chip gkw">${esc(f[0])}</span> `:""}<span class="gwhy">${esc(f[1])}</span></span>`:""}</span>`}).join("")}</button>`}
+function gearOpen(){const c=T(),d=c&&derive(c);if(!d)return;let dl=document.getElementById("geardlg");if(!dl){dl=document.createElement("dialog");dl.id="geardlg";dl.className="cmbdlg geardlg";document.body.appendChild(dl);dl.addEventListener("click",e=>{if(e.target===dl)dl.close()})}
+ dl.innerHTML=`<h3>Équipement porté de ${esc(c.name||"ce personnage")}</h3><div class="gcards">${gearCards(c,d)}</div><p class="small muted" style="margin:10px 0 0">Les bonus et malus de cet équipement sont déjà comptés dans vos jets, votre Esquive et vos seuils.</p>
+ <div class="cmbdlgb"><button class="btn" onclick="document.getElementById('geardlg').close();L.tab='equip';render();window.scrollTo({top:0})">Changer d’équipement</button><button class="btn pri" onclick="document.getElementById('geardlg').close()">Fermer</button></div>`;dl.showModal()}
+function gearTab(c,d){return `<section class="box"><h2>Équipement porté</h2><p class="small muted" style="margin:0 0 10px">Ce que vous avez sur vous en ce moment, avec le sens de chaque propriété.</p><div class="gcards">${gearCards(c,d)}</div></section>`}
+
+/* ----- Présentation façon MMORPG : mannequin, emplacements, infobulle ----- */
+let GEAR_SEL=0;
+const gearRar=r=>r.empty?0:r.tier===5?5:(r.tier||1);
+function gearSlot(r,i,sel){return `<button type="button" class="gslot r${gearRar(r)} ${r.empty?"empty":""} ${sel?"on":""}" onclick="gearPick(${i})" aria-pressed="${sel}" aria-label="${r.kind} : ${esc(r.n)}"><span class="gsi">${r.empty?"":itemThumb(r.n,r.cat,52)}</span><span class="gsl">${r.kind}</span></button>`}
+function gearTip(r){if(!r)return "";if(r.empty)return `<div class="gtip r0"><b class="gtn">${r.kind}</b><p class="gtsub">Emplacement vide</p></div>`;
+ const f=gearFeat(r.feat),rar=gearRar(r);
+ return `<div class="gtip r${rar}"><b class="gtn">${esc(r.n)}</b><p class="gtsub">${rar===5?"Relique":GEAR_RAR[rar]+" · Rang "+rar}<span>${esc(r.kind)}</span></p>${r.sub&&r.cat==="Arme"?`<p class="gtsub2">${r.sub}</p>`:""}
+ ${r.stats.length?`<div class="gtst">${r.stats.map(s=>`<div><span>${s[0]}</span><b>${esc(String(s[1]))}</b></div>`).join("")}</div>`:""}
+ ${f?`<p class="gtfx">${f[0]?`<b>${esc(f[0])}</b> : `:""}${esc(f[1])}</p>`:""}</div>`}
+function gearDoll(c,d){const rows=gearRows(c,d),sel=Math.min(GEAR_SEL,rows.length-1),by=s=>rows.map((r,i)=>[r,i]).filter(x=>x[0].slot===s),sl=x=>x.map(([r,i])=>gearSlot(r,i,i===sel)).join("");
+ const objs=by("obj");
+ return `<div class="gmmo"><div class="gdoll"><div class="gcol">${sl(by("prim"))}${sl(by("sec"))}</div>
+ <div class="gfig"><div class="gport">${portrait(c)}</div><b>${esc(c.name||"Sans nom")}</b><span>${CLASSES[c.classe]?CLASSES[c.classe].n:""} · niveau ${c.level}</span>
+ <div class="gdef"><span><small>Esquive</small>${d.ev}</span><span><small>Armure</small>${d.armor}</span><span><small>Seuils</small>${d.major}/${d.severe}</span></div></div>
+ <div class="gcol">${sl(by("armure"))}${objs.length?sl(objs.slice(0,1)):`<span class="gslot empty r0 ghost"><span class="gsi"></span><span class="gsl">Objet porté</span></span>`}</div></div>
+ ${objs.length>1?`<div class="gbag">${sl(objs.slice(1))}</div>`:""}${gearTip(rows[sel])}</div>`}
+function gearPick(i){GEAR_SEL=i;const dl=document.getElementById("geardlg");if(dl&&dl.open){gearFill();const b=dl.querySelector(".gslot.on");if(b)b.focus({preventScroll:true})}else{render();const b=document.querySelector("#main .gslot.on");if(b)b.focus({preventScroll:true})}}
+function gearFill(){const c=T(),d=c&&derive(c),dl=document.getElementById("geardlg");if(!d||!dl)return;
+ dl.innerHTML=`<h3>Équipement</h3>${gearDoll(c,d)}<p class="small" style="margin:10px 0 0;opacity:.75">Touchez un emplacement pour voir le détail. Les bonus sont déjà comptés dans vos jets, votre Esquive et vos seuils.</p>
+ <div class="cmbdlgb"><button class="btn" onclick="document.getElementById('geardlg').close();L.tab='equip';render();window.scrollTo({top:0})">Changer d’équipement</button><button class="btn pri" onclick="document.getElementById('geardlg').close()">Fermer</button></div>`}
+gearOpen=function(){const c=T();if(!c||!derive(c))return;let dl=document.getElementById("geardlg");if(!dl){dl=document.createElement("dialog");dl.id="geardlg";dl.className="cmbdlg geardlg";document.body.appendChild(dl);dl.addEventListener("click",e=>{if(e.target===dl)dl.close()})}
+ GEAR_SEL=0;gearFill();dl.showModal()};
+gearTab=function(c,d){return `<section class="box gmmobox"><h2>Équipement porté</h2>${gearDoll(c,d)}</section>`};
+
+/* ----- Sac façon MMORPG ----- */
+let BAG_SEL="";
+function bagRar(it){if(it.cat==="Relique")return 5;if(it.cat==="Arme"&&it.w)return +it.w.tier||gearTier(it.w.n,"w");if(it.cat==="Armure"&&it.a)return gearTier(it.name,"a");return 1}
+function bagTip(it,i,c){const r=bagRar(it),isW=it.cat==="Arme"&&it.w,isA=it.cat==="Armure"&&it.a,st=[];
+ if(isW)st.push(["Jet",it.w.t],["Portée",it.w.r],["Dégâts",it.w.d+" "+(it.w.dt==="mag"?"magiques":"physiques")],["Mains",it.w.h===2?"deux":"une"]);
+ if(isA)st.push(["Seuils",it.a.major+" / "+it.a.severe],["Score d’armure",it.a.score],["Esquive",(+it.a.ev||0)?sign(+it.a.ev):"pas de malus"]);
+ (it.mods||[]).forEach(m=>st.push([EFF_TGT[m.tgt]||m.tgt,effLabel(m)]));
+ const f=gearFeat(isW?it.w.f:isA?it.a.feat:it.note),eq=!isW&&!isA&&it.cat!=="Consommable";
+ return `<div class="gtip r${r}"><b class="gtn">${esc(it.name)}</b><p class="gtsub">${r===5?"Relique":isW||isA?GEAR_RAR[r]+" · Rang "+r:esc(it.cat)}<span>Quantité ${it.qty??1}${it.equip?" · porté":""}</span></p>
+ ${st.length?`<div class="gtst">${st.map(s=>`<div><span>${s[0]}</span><b>${esc(String(s[1]))}</b></div>`).join("")}</div>`:""}
+ ${f?`<p class="gtfx">${f[0]?`<b>${esc(f[0])}</b> : `:""}${esc(f[1])}</p>`:""}${(it.mods||[]).length&&eq&&!it.equip?`<p class="gtsub2">Inactif tant qu’il n’est pas porté.</p>`:""}
+ <div class="gact">${it.cat==="Consommable"?`<button class="btn sm pri" data-act="itemuse" data-i="${i}">Utiliser</button>`:""}${eq?`<button class="btn sm ${it.equip?"":"pri"}" data-act="itemequip" data-i="${i}">${it.equip?"Retirer":"Porter"}</button>`:""}
+ ${isW?`<button class="btn sm pri" data-act="wield" data-i="${i}" data-k="prim">En main principale</button><button class="btn sm" data-act="wield" data-i="${i}" data-k="sec">En secondaire</button>`:""}${isA?`<button class="btn sm pri" data-act="wearA" data-i="${i}">Porter l’armure</button>`:""}
+ <button class="btn sm" data-act="itemqty" data-i="${i}" data-k="-1" aria-label="Retirer un exemplaire">−1</button><button class="btn sm" data-act="itemqty" data-i="${i}" data-k="1" aria-label="Ajouter un exemplaire">+1</button><button class="btn sm danger" data-act="itemdel" data-i="${i}">Jeter</button></div></div>`}
+function bagHtml(c){const items=c.items||[],g=c.gold||{},cols=5,n=Math.max(15,Math.ceil((items.length+1)/cols)*cols);let si=items.findIndex(x=>x.id===BAG_SEL);if(si<0&&items.length)si=0;
+ const slot=(it,i)=>`<button type="button" class="gslot bslot r${bagRar(it)} ${i===si?"on":""}" onclick="bagPick('${it.id}')" aria-pressed="${i===si}" aria-label="${esc(it.name)}, quantité ${it.qty??1}${it.equip?", porté":""}"><span class="gsi">${itemThumb(it.name,it.cat,48)}</span>${(+it.qty||1)>1?`<span class="bq">${it.qty}</span>`:""}${it.equip?`<span class="beq">porté</span>`:""}</button>`;
+ return `<div class="gmmo bag"><div class="bhead"><b>Sac</b><span class="bgold"><span><small>Poignées</small>${+g.h||0}</span><span><small>Bourses</small>${+g.b||0}</span><span><small>Coffres</small>${+g.c||0}</span></span></div>
+ <div class="bgrid">${items.map(slot).join("")}${Array.from({length:n-items.length},()=>`<span class="gslot bslot empty r0 ghost"></span>`).join("")}</div>
+ ${si>-1?bagTip(items[si],si,c)+`<details class="fold sm bedit"><summary>Renommer ou modifier les effets</summary>${itemRow(items[si],si,c)}</details>`:`<p class="small" style="margin:10px 0 0;opacity:.75">Sac vide. Ajoutez un objet plus bas ou passez au Marchand.</p>`}</div>`}
+function bagPick(id){BAG_SEL=id;render();const b=document.querySelector("#main .bslot.on");if(b)b.focus({preventScroll:true})}
+
 function render(){catApply();if(SRV.on&&SRV.login){document.getElementById("main").innerHTML=renderLogin();return}
  document.getElementById("rj").className=L.role==="joueur"?"on":"";document.getElementById("rm").className=L.role==="mj"?"on":"";
  document.getElementById("mode").textContent=L.mode==="db"?"Table partagée":(SRV.on?"Serveur":"Mode local");
@@ -2606,5 +2672,88 @@ main.addEventListener("change",e=>{const t=e.target;if(t.dataset.admmove===undef
 .pcdel{align-self:flex-end;min-height:40px}
 .mcbox{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:6px 0 10px;display:grid;gap:8px;background:var(--panel)}
 .gmcbox{border:1px dashed var(--line2);border-radius:12px;padding:10px 12px;margin-top:10px}
+</style>
+<style>
+.gcards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.gcard{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02);min-width:0}
+.gtop{display:flex;gap:10px;align-items:center}
+.gtop b{display:block;overflow-wrap:anywhere}
+.gkind{display:block;font:600 .68rem var(--f-label);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.gstats{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.9rem}
+.gstats small{display:block;font-size:.7rem;color:var(--muted)}
+.gfeat{margin:8px 0 0;font-size:.88rem;line-height:1.4}
+.chip.gkw{background:var(--hope-soft);border-color:rgba(232,184,78,.45);color:var(--fg);font-weight:700}
+.gearsum{display:block;width:100%;text-align:left;margin-top:12px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.03);color:var(--fg);padding:10px 12px;cursor:pointer;font:inherit}
+.gearsum:hover,.gearsum:focus-visible{border-color:var(--gold)}
+.gsh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.gsh .small{color:var(--gold);text-decoration:underline}
+.gline{display:block;padding:7px 0;border-top:1px solid var(--line)}
+.gline .gkind{display:inline;margin-right:6px}
+.gst{display:block;font-size:.86rem;margin:2px 0 4px}
+.gwhy{display:inline;font-size:.84rem;color:var(--muted)}
+.geardlg{width:min(720px,calc(100vw - 24px))}
+.gfx{display:block;margin-top:2px}
+
+.geardlg{width:min(560px,calc(100vw - 20px));background:#14111f;color:#ece6d8;border:1px solid #6b5a2e;box-shadow:0 0 0 1px #000,0 18px 60px rgba(0,0,0,.6)}
+.geardlg h3{color:#e8c66a;text-align:center;letter-spacing:.08em;text-transform:uppercase;font-size:1rem}
+section.box.gmmobox{background:#14111f;color:#ece6d8;border-color:#6b5a2e}
+section.box.gmmobox h2{color:#e8c66a}
+.gmmo{--r0:#4a4658;--r1:#9d9d9d;--r2:#3fd65a;--r3:#4a9bff;--r4:#b565f5;--r5:#ff9a2e}
+.gdoll{display:grid;grid-template-columns:84px minmax(0,1fr) 84px;gap:10px;align-items:center;padding:12px;border-radius:12px;background:radial-gradient(ellipse at 50% 30%,#2a2340 0,#16121f 70%);border:1px solid #2f2944}
+.gcol{display:grid;gap:10px}
+.gbag{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.gbag .gslot{width:84px}
+.gslot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;min-height:92px;border-radius:10px;border:2px solid var(--rc,var(--r0));background:linear-gradient(180deg,#221d33,#17131f);color:#cfc8b8;cursor:pointer;font:inherit}
+.gslot.r1{--rc:var(--r1)}.gslot.r2{--rc:var(--r2)}.gslot.r3{--rc:var(--r3)}.gslot.r4{--rc:var(--r4)}.gslot.r5{--rc:var(--r5)}
+.gslot.empty{border-style:dashed;opacity:.7}.gslot.ghost{cursor:default}
+.gslot.on{box-shadow:0 0 0 2px #14111f,0 0 0 4px var(--rc,#e8c66a),0 0 16px var(--rc,#e8c66a)}
+.gslot:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.gsi{width:52px;height:52px;border-radius:8px;background:#0e0b16;display:grid;place-items:center;overflow:hidden}
+.gsl{font:600 .6rem var(--f-label);letter-spacing:.06em;text-transform:uppercase;text-align:center;line-height:1.15}
+.gfig{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0}
+.gfig>b{font:700 1rem var(--f-display);color:#f3ecd9;overflow-wrap:anywhere}.gfig>span{font-size:.78rem;color:#a79fb8}
+.gport{width:min(120px,100%);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid #6b5a2e;box-shadow:0 0 22px rgba(232,198,106,.25)}
+.gport>*{width:100%;height:100%;object-fit:cover}
+.gdef{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center}
+.gdef span{background:#0e0b16;border:1px solid #2f2944;border-radius:8px;padding:3px 8px;font-weight:700;color:#f3ecd9}
+.gdef small{display:block;font-size:.6rem;font-weight:600;color:#a79fb8;text-transform:uppercase;letter-spacing:.05em}
+.gtip{margin-top:12px;padding:12px 14px;border-radius:10px;background:#0c0a13;border:1px solid var(--rc,#4a4658);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.gtip.r1{--rc:var(--r1)}.gtip.r2{--rc:var(--r2)}.gtip.r3{--rc:var(--r3)}.gtip.r4{--rc:var(--r4)}.gtip.r5{--rc:var(--r5)}
+.gtn{display:block;font:700 1.08rem var(--f-display);color:var(--rc,#cfc8b8)}
+.gtip.r1 .gtn{color:#f3ecd9}
+.gtsub{display:flex;justify-content:space-between;gap:8px;margin:2px 0 0;font-size:.8rem;color:#a79fb8}
+.gtsub2{margin:2px 0 0;font-size:.8rem;color:#a79fb8}
+.gtst{margin-top:8px;display:grid;gap:3px}
+.gtst div{display:flex;justify-content:space-between;gap:12px;font-size:.92rem;color:#ece6d8}
+.gtst span{color:#a79fb8}
+.gtfx{margin:10px 0 0;font-size:.9rem;line-height:1.45;color:#3fd65a}
+.gtfx b{color:#ffd76a}
+dialog.geardlg .btn{background:#221d33!important;color:#ece6d8!important;border-color:#4a4658!important}
+dialog.geardlg .btn.pri{background:#b8892a!important;color:#14111f!important;border-color:#e8c66a!important}
+@media(max-width:380px){.gdoll{grid-template-columns:74px minmax(0,1fr) 74px;padding:8px}}
+.gsi>span{border:0!important;background:transparent!important}
+
+.bag{background:#14111f;color:#ece6d8;border:1px solid #6b5a2e;border-radius:14px;padding:12px;margin-top:10px}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.bhead>b{font:700 1rem var(--f-display);color:#e8c66a;letter-spacing:.08em;text-transform:uppercase}
+.bgold{display:flex;gap:6px}
+.bgold span{background:#0e0b16;border:1px solid #2f2944;border-radius:8px;padding:2px 8px;font-weight:700;color:#ffd76a;text-align:center}
+.bgold small{display:block;font-size:.58rem;color:#a79fb8;text-transform:uppercase;letter-spacing:.05em}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;padding:10px;border-radius:12px;background:radial-gradient(ellipse at 50% 0,#2a2340 0,#16121f 75%);border:1px solid #2f2944}
+.bslot{position:relative;min-height:0;aspect-ratio:1;padding:3px;justify-content:center}
+.bslot .gsi{width:100%;height:100%}
+.bslot .gsi>span{width:100%!important;height:100%!important}
+.bq{position:absolute;right:3px;bottom:2px;background:#0c0a13;border:1px solid #4a4658;border-radius:6px;padding:0 5px;font:700 .72rem var(--f-body);color:#fff}
+.beq{position:absolute;left:3px;top:2px;background:#b8892a;color:#14111f;border-radius:5px;padding:0 4px;font:700 .56rem var(--f-label);text-transform:uppercase}
+.gact{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.gmmo.bag .btn{background:#221d33!important;color:#ece6d8!important;border-color:#4a4658!important}
+.gmmo.bag .btn.pri{background:#b8892a!important;color:#14111f!important;border-color:#e8c66a!important}
+.gmmo.bag .btn.danger{color:#ff8f8f!important;border-color:#7a3340!important}
+.bag .bedit{border-color:#2f2944;background:#0e0b16}
+.bag .bedit summary{color:#e8c66a}
+.bag .bedit .inv{background:#17131f;border-color:#2f2944}
+.bag .bedit input,.bag .bedit select{background:#0c0a13;color:#ece6d8;border-color:#4a4658}
+.bag .bedit .small.muted,.bag .bedit label{color:#a79fb8}
+.bag .gtip{max-width:560px}
 </style>
 </body></html>
