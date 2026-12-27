@@ -1145,15 +1145,15 @@ function tupMarkedTo(c,k,top,from){for(let l=from;l<=top;l++)if(tupHas(c,l)&&((c
 const tupMarked=(c,k)=>tupMarkedTo(c,k,+c.level||1,tupLo(+c.level||1));
 const markedT=(c,k)=>!!c.traits[k].m||tupMarked(c,k);
 function effTraits(c){const out={};TRAITS.forEach(([k])=>out[k]=+(c.traits[k].v??0)+tupCount(c,k));
- [c.armor,c.prim,c.sec].forEach(o=>{if(o&&o.trm)for(const k in o.trm)out[k]+=o.trm[k]});return out}
+ [c.armor,c.prim,c.sec].forEach(o=>{const t=gTrm(o);for(const k in t)if(k in out)out[k]+=+t[k]||0});return out}
 function derive(c){
  const cl=CLASSES[c.classe];if(!cl)return null;const L_=+c.level||1;
  const prof=1+(L_>=2)+(L_>=5)+(L_>=8)+advCount(c,"prof");
  const E_=t=>effs(c,[t]).val;
  const hp=Math.min(12,E_("hp")+cl.hp+advCount(c,"hp")+(c.anc1==="geant"?1:0)+(c.classe==="magicien"&&c.sub==="war"?1:0));
  const st=Math.min(12,E_("stress")+6+advCount(c,"stress")+(c.anc1==="humain"?1:0)+(c.classe==="gardien"&&c.sub==="vengeance"?1:0));
- const wev=(c.prim?.ev||0)+(c.sec?.ev||0),warm=(c.prim?.arm||0)+(c.sec?.arm||0);
- const ev=cl.ev+(+c.armor.ev||0)+wev+advCount(c,"evasion")+(c.anc2==="simiah"?1:0)+(+c.extraEv||0)+E_("evasion");
+ const wev=gEv(c.prim)+gEv(c.sec),warm=gArm(c.prim)+gArm(c.sec)+(c.armor&&c.armor.preset!=="none"?gArm(c.armor):0);
+ const ev=cl.ev+gEv(c.armor)+wev+advCount(c,"evasion")+(c.anc2==="simiah"?1:0)+(+c.extraEv||0)+E_("evasion");
  const tierN=tier(L_),bareBones=c.armor.preset==="none"&&(c.cards||[]).some(x=>x.loc!=="vault"&&(x.name==="Bare Bones"||x.name==="Os à nu"));
  let major,severe;if(bareBones){[major,severe]=[[9,19],[11,24],[13,31],[15,38]][tierN-1]}else if(c.armor.preset==="none"){major=L_;severe=2*L_}else{major=(+c.armor.major||0)+L_;severe=(+c.armor.severe||0)+L_}
  const subUp=advCount(c,"sub"),stalwart=c.classe==="gardien"&&c.sub==="stalwart"?1+(subUp>=1?2:0)+(subUp>=2?3:0):0;
@@ -1580,7 +1580,7 @@ function sRecap(c,d){const cl=CLASSES[c.classe],sb=cl.subs[c.sub],eq=effTraits(c
  const sc=sb.sc?TK[sb.sc]:null;
  const row=(lab,tk,type)=>{const base=+(c.traits[tk]?.v??0),eqm=eq[tk]-base,E=effs(c,rollTgts(type,tk)),tot=eq[tk]+E.val;
   return `<tr><td><b>${lab}</b></td><td>${sign(base)}</td><td>${eqm?sign(eqm):"–"}</td><td>${E.val?sign(E.val):"–"}${E.adv?` <span class="chip">${E.adv>0?"avantage":"désavantage"}</span>`:""}</td><td><b style="font:700 1.2rem var(--f-display)">${sign(tot)}</b></td></tr>`};
- const evParts=[["Classe",cl.ev],["Armure",+c.armor.ev||0],["Armes",(c.prim?.ev||0)+(c.sec?.ev||0)],["Niveaux",advCount(c,"evasion")],["Ascendance",c.anc2==="simiah"?1:0],["Divers",+c.extraEv||0],["Effets",effs(c,["evasion"]).val]].filter(x=>x[1]);
+ const evParts=[["Classe",cl.ev],["Armure",gEv(c.armor)],["Armes",gEv(c.prim)+gEv(c.sec)],["Niveaux",advCount(c,"evasion")],["Ascendance",c.anc2==="simiah"?1:0],["Divers",+c.extraEv||0],["Effets",effs(c,["evasion"]).val]].filter(x=>x[1]);
  const dmgE=effs(c,["damage"]).val;
  const bad=e=>+e.val<0||+e.adv<0;
  const effRow=(e,i)=>`<div class="item" style="border-left:4px solid ${bad(e)?"var(--hp)":"var(--ok)"};${e.on?"":"opacity:.55"}"><div class="itemhead"><div class="flexgap"><span class="chip">${esc(e.src)}</span><b>${esc(e.name)}</b><span class="chip" style="color:${bad(e)?"var(--hp)":"var(--ok)"}">${effLabel(e)}</span></div><div class="flexgap"><button class="btn sm" data-act="efftoggle" data-i="${i}">${e.on?"Désactiver":"Activer"}</button><button class="btn sm danger" data-act="effdel" data-i="${i}" aria-label="Supprimer l’effet">✕</button></div></div>
@@ -2292,7 +2292,7 @@ function gearFeatHtml(f){return f?`<p class="gfeat">${kwHtml(f)}</p>`:""}
 const GEAR_RAR=["","Commun","Peu commun","Rare","Épique"];
 function gearTier(n,kind){const l=kind==="a"?ACAT:WCAT,x=l.find(y=>y.n===n);return x?+x.tier||1:1}
 function gearRows(c,d){const rows=[],a=c.armor||{};
- rows.push({kind:"Armure",slot:"armure",empty:!a.n||a.preset==="none",tier:gearTier(a.n,"a"),sub:"Armure",cat:"Armure",n:a.n||"Sans armure",stats:[["Seuils",d.major+" / "+d.severe],["Score d’armure",d.armor],["Esquive",(+a.ev||0)?sign(+a.ev):"pas de malus"]].concat(gearBonus({trm:a.trm})),feat:a.feat});
+ rows.push({kind:"Armure",slot:"armure",empty:!a.n||a.preset==="none",tier:gearTier(a.n,"a"),sub:"Armure",cat:"Armure",n:a.n||"Sans armure",stats:[["Seuils",d.major+" / "+d.severe],["Score d’armure",d.armor],["Esquive",gEv(a)?sign(gEv(a)):"pas de malus"]].concat(gearBonus({trm:gTrm(a),arm:gArm(a)})),feat:a.feat});
  [["prim","Arme principale"],["sec","Arme secondaire"]].forEach(([k,lab])=>{const w=c[k];if(!w){rows.push({kind:lab,slot:k,empty:true,cat:"Arme",n:"Emplacement vide",stats:[],feat:""});return}
   rows.push({kind:lab,slot:k,tier:+w.tier||gearTier(w.n,"w"),sub:(w.h===2?"Deux mains":"Une main")+" · "+(w.dt==="mag"?"Magique":"Physique"),cat:"Arme",n:w.n,stats:[["Jet",w.t+" "+sign(d.tr[TK[w.t]]??0)],["Portée",w.r],["Dégâts",d.prof+w.d+" "+(w.dt==="mag"?"magiques":"physiques")],["Mains",w.h===2?"deux":"une"]].concat(gearBonus(w)),feat:w.f})});
  (c.items||[]).filter(it=>it.equip).forEach(it=>rows.push({kind:it.cat==="Relique"?"Relique":"Objet porté",slot:"obj",tier:it.cat==="Relique"?5:1,sub:it.cat,cat:it.cat,n:it.name,stats:(it.mods||[]).map(m=>[EFF_TGT[m.tgt]||m.tgt,effLabel(m)]),feat:it.note}));
@@ -2381,7 +2381,7 @@ function kwHtml(f){const x=kwSplit(f);if(!x)return "";if(x[0])return kwBtn(f)+` 
  const G=kwGlos();let hit=false;const out=x[1].split(/(\s*[,;\/+]\s*|\s+et\s+)/).map(p=>{const e=G[kwStem(p)];if(!e||!p.trim())return esc(p);hit=true;
   return `<button type="button" class="kwb" data-kwn="${esc(e.n)}" data-kwt="${esc(e.t)}" data-kwg="${e.multi?2:1}" aria-haspopup="dialog">${esc(p.trim().replace(/[.!]+$/,""))}</button>`}).join("");
  return hit?out:esc(x[1])}
-function gearBonus(o){const b=[];if(!o)return b;if(+o.ev)b.push(["Esquive",sign(+o.ev)]);if(+o.arm)b.push(["Score d’armure",sign(+o.arm)]);Object.entries(o.trm||{}).forEach(([k,v])=>{if(+v){const t=TRAITS.find(x=>x[0]===k);b.push([t?t[1]:k,sign(+v)])}});return b}
+function gearBonus(o){const b=[];if(!o)return b;if(gEv(o)&&!o.noev)b.push(["Esquive",sign(gEv(o))]);if(gArm(o))b.push(["Score d’armure",sign(gArm(o))]);Object.entries(gTrm(o)).forEach(([k,v])=>{if(+v){const t=TRAITS.find(x=>x[0]===k);b.push([t?t[1]:k,sign(+v)])}});return b}
 function kwOpen(n,t,g){let dl=document.getElementById("kwdlg");if(!dl){dl=document.createElement("dialog");dl.id="kwdlg";dl.className="cmbdlg kwdlg";document.body.appendChild(dl);dl.addEventListener("click",e=>{if(e.target===dl)dl.close()})}
  const same=f=>{const x=kwSplit(f);return x&&x[0]&&(g?kwStem(x[0])===kwStem(n):x[0]===n&&x[1]===t)};const all=PRIM.concat(SECO).concat(WCAT).filter(w=>same(w.f)).map(w=>w.n).concat(Object.values(ARMORS).concat(ACAT).filter(a=>same(a.feat)).map(a=>a.n));
  const auto=/Esquive|Armure\b|Agilité|Force|Finesse|Instinct|Présence|Savoir|tous les traits/.test(t)&&/[+−-]\d/.test(t);
@@ -2390,6 +2390,21 @@ function kwOpen(n,t,g){let dl=document.getElementById("kwdlg");if(!dl){dl=docume
  ${all.length?`<p class="kwl"><b>Équipement avec cette propriété :</b> ${[...new Set(all)].slice(0,12).map(esc).join(", ")}${new Set(all).size>12?"…":""}</p>`:""}
  <div class="cmbdlgb"><button class="btn pri" onclick="document.getElementById('kwdlg').close()">Fermer</button></div>`;dl.showModal()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".kwb");if(!b)return;e.preventDefault();e.stopPropagation();kwOpen(b.dataset.kwn,b.dataset.kwt,+b.dataset.kwg||0)},true);
+
+
+/* ===== Bonus d'équipement lus dans le texte de la propriété (armes et armures modifiées) ===== */
+const GAUTO=new Map();
+function gearParse(txt){txt=String(txt||"");if(GAUTO.has(txt))return GAUTO.get(txt);const r={ev:0,arm:0,trm:{}};let t=txt;const x=kwSplit(txt);
+ if(x&&!x[0]){const G=kwGlos();t=x[1]+" ; "+x[1].split(/\s*[,;\/+]\s*|\s+et\s+/).map(p=>{const e=G[kwStem(p)];return e?e.t:""}).join(" ; ")}
+ const num=s=>+s.replace(/\s/g,"").replace("−","-");
+ if(/tous les traits/i.test(t)){const m=t.match(/([+−-]\s*\d+)\s*à tous les traits/i);if(m){TRAITS.forEach(([k])=>r.trm[k]=num(m[1]));if(/et à l[’']Esquive/i.test(t))r.ev+=num(m[1])}}
+ const re=/([+−-]\s*\d+)\s*(?:à l[’']|en |d[’']|de |au score d[’'])?(Esquive|Armure|Agilité|Force|Finesse|Instinct|Présence|Savoir)(?![\wÀ-ÿ])/gi;let m;
+ while((m=re.exec(t))){const v=num(m[1]),w=m[2].toLowerCase();if(w==="esquive")r.ev+=v;else if(w==="armure")r.arm+=v;else{const k=TRAITS.find(y=>y[1].toLowerCase()===w);if(k)r.trm[k[0]]=(r.trm[k[0]]||0)+v}}
+ GAUTO.set(txt,r);return r}
+const gTxt=o=>o?(o.f!==undefined?o.f:o.feat):"";
+function gEv(o){return o?((+o.ev||0)||gearParse(gTxt(o)).ev):0}
+function gArm(o){return o?((+o.arm||0)||gearParse(gTxt(o)).arm):0}
+function gTrm(o){if(!o)return{};const t=o.trm||{};return Object.values(t).some(v=>+v)?t:gearParse(gTxt(o)).trm}
 
 function render(){(L.chars||[]).forEach(gearFixChar);catApply();if(SRV.on&&SRV.login){document.getElementById("main").innerHTML=renderLogin();return}
  document.getElementById("rj").className=L.role==="joueur"?"on":"";document.getElementById("rm").className=L.role==="mj"?"on":"";
